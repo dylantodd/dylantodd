@@ -1,158 +1,114 @@
-"""Read aggregate statistics for the profile. No Git pushes or API writes."""
+"""Local opt-in language inventory via the active GitHub CLI login."""
+from datetime import date
 import json
 import os
 import re
 import subprocess
-from datetime import datetime, timezone, date
-from urllib.parse import urlencode, quote
-from collect import USER, DAY, _scan, _trees, summarize_activity
+from urllib.parse import quote, urlencode
 
-SLOTS = tuple(f'READ_{i:02}' for i in range(1, 13))
+from collect import USER
+from sources import summarize
 
 
-def github(token=None):
-    """Use gh's existing login locally. In CI, pass a single selected reader to gh."""
-    env = {k:v for k,v in os.environ.items()
-           if k not in (*SLOTS, 'PROFILE_API_TOKEN', 'GH_DEBUG', 'GH_HOST')}
-    if token:
-        env['GH_TOKEN'] = token
+def _get(endpoint, fields):
+    """Keep only the requested fields. Never print raw GitHub output or URLs."""
+    env = os.environ.copy()
+    for name in ('GH_DEBUG', 'GH_FORCE_TTY', 'GH_TOKEN', 'GITHUB_TOKEN', 'GH_HOST'):
+        env.pop(name, None)
     env['GH_PROMPT_DISABLED'] = '1'
+    try:
+        response = subprocess.run(
+            ['gh', 'api', '--hostname', 'github.com', '--method', 'GET', '--include',
+             '-H', 'X-GitHub-Api-Version: 2026-03-10', '--jq', fields, endpoint],
+            env=env, capture_output=True, timeout=90, check=False,
+        )
+    except FileNotFoundError:
+        raise RuntimeError('Install GitHub CLI and sign in with gh auth login.') from None
+    except (OSError, subprocess.TimeoutExpired):
+        raise RuntimeError('GitHub CLI could not finish the request. Check connectivity and retry.') from None
+    if response.returncode:
+        # Uninitialized repositories have no commit history, including for this author.
+        diagnostic = (response.stdout + response.stderr).lower()
+        if b'409' in diagnostic and b'git repository is empty' in diagnostic and '/commits?' in endpoint:
+            return []
+        raise RuntimeError('GitHub read failed. Check gh auth status, organization access and API limits.')
+    parts = re.split(rb'\r?\n\r?\n', response.stdout, maxsplit=1)
+    if len(parts) != 2 or not parts[0].startswith(b'HTTP/'):
+        raise RuntimeError('Incomplete GitHub CLI response. Check your CLI version and try again.')
+    if re.search(rb'(?im)^x-github-sso:\s*(required|partial-results)', parts[0]):
+        raise RuntimeError('Partial GitHub access. Authorize GitHub CLI for your organizations and try again.')
+    return json.loads(parts[1])
 
-    def get(endpoint):
-        try:
-            p = subprocess.run(['gh', 'api', '--hostname', 'github.com', '--method', 'GET',
-                                '-H', 'X-GitHub-Api-Version: 2026-03-10', endpoint],
-                               env=env, capture_output=True, timeout=80, check=False)
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            raise RuntimeError('Install GitHub CLI or check the network, then retry.') from None
-        if p.returncode:
-            # Neither the request URL nor private API errors belong in Actions logs.
-            if (b'HTTP 409' in p.stderr and b'git repository is empty' in (p.stdout+p.stderr).lower()
-                    and '/commits?' in endpoint):
-                return []
-            raise RuntimeError('GitHub read failed. Check gh authentication, owner access and API limits.')
-        return json.loads(p.stdout)
-    return get
 
-
-def pages(get, endpoint, **args):
+def _catalog():
+    if _get('user', '{login}')['login'].lower() != USER:
+        raise RuntimeError(f'Select the {USER} account in GitHub CLI before scanning.')
+    repos = {}
     page = 1
     while True:
-        result = get(endpoint + '?' + urlencode(dict(args, per_page=100, page=page)))
-        if type(result) is not list or len(result) > 100:
-            raise ValueError('Unexpected list response.')
-        yield from result
-        if len(result) < 100:
-            break
+        query = urlencode(dict(visibility='all', affiliation='owner,collaborator,organization_member',
+                               sort='full_name', direction='asc', per_page=100, page=page))
+        items = _get('user/repos?' + query,
+                     '[.[] | {id, full_name, fork, visibility, private, default_branch}]')
+        if type(items) is not list or len(items) > 100:
+            raise ValueError
+        for item in items:
+            rid, scope = item['id'], item['visibility']
+            if item['fork'] is True or scope == 'internal':
+                continue
+            name, branch = item['full_name'], item['default_branch']
+            if (type(rid) is not int or rid <= 0 or rid in repos or item['fork'] is not False
+                    or scope not in ('public', 'private') or item['private'] is not (scope == 'private')
+                    or not re.fullmatch(r'[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+', name)
+                    or name.split('/')[1] in ('.', '..') or not isinstance(branch, str) or not branch):
+                raise ValueError
+            repos[rid] = (name, branch, scope)
+        if len(items) < 100:
+            return repos
         page += 1
 
 
-def catalog(get, visibility):
-    if get('user')['login'].lower() != USER:
-        raise RuntimeError('Use the dylantodd account in GitHub CLI.')
-    result = {}
-    for item in pages(get, 'user/repos', visibility=visibility, sort='full_name',
-                      direction='asc', affiliation='owner,collaborator,organization_member'):
-        rid, scope = item['id'], item['visibility']
-        if item['fork'] or scope == 'internal':
+def _trees(repos, visibility):
+    for name, branch, scope in repos.values():
+        if scope != visibility:
             continue
-        if (type(rid) is not int or rid <= 0 or rid in result or
-                scope not in ('public','private') or (visibility != 'all' and visibility != scope)
-                or item['private'] is not (scope == 'private')):
-            raise ValueError('Repository list changed or visibility is inconsistent.')
-        name = item['full_name']
-        if not re.fullmatch(r'[A-Za-z0-9-]+/[A-Za-z0-9._-]+',name) or name.split('/')[1] in ('.','..'):
-            raise ValueError('Unexpected repository identifier.')
-        result[rid] = (name, scope, item['default_branch'])
+        base = 'repos/' + name
+        query = urlencode(dict(sha=branch, author=USER, per_page=1))
+        # One matching author is sufficient. Keep no commit message, date or ID.
+        authors = _get(base + '/commits?' + query, '[.[] | .author.login]')
+        if authors == []:
+            continue
+        if type(authors) is not list or len(authors) != 1 or authors[0].lower() != USER:
+            raise ValueError
+        tree = _get(base + '/git/trees/' + quote(branch, safe='') + '?recursive=1',
+                    '{truncated, tree: [.tree[] | select(.type=="blob") | {path, size, sha, mode}]}')
+        if tree['truncated'] is not False or type(tree['tree']) is not list:
+            raise RuntimeError('GitHub returned an incomplete source tree. No partial totals were generated.')
+        yield [(f['path'], f['size'], f['sha']) for f in tree['tree'] if f['mode'] in ('100644','100755')]
+
+
+def inventory(as_of: date) -> dict:
+    """Aggregate current default branches. The supplied date labels the scan."""
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        raise RuntimeError('Run the private language scan locally with your GitHub CLI login.')
+    if type(as_of) is not date:
+        raise ValueError('Expected a calendar date.')
+    try:
+        repos = _catalog()
+        if not any(scope == 'private' for _, _, scope in repos.values()):
+            raise RuntimeError('No private repositories visible. Check GitHub CLI and organization access.')
+        result = {}
+        for scope in ('public', 'private'):
+            group = summarize(_trees(repos, scope))
+            if not group['scanned']:
+                raise RuntimeError(f'No {scope} repositories with matching contributions. Check account access.')
+            group['as_of'] = as_of.isoformat()
+            result[scope] = group
+        if repos != _catalog():
+            raise RuntimeError('Repository access or visibility changed during the scan. Please retry.')
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError):
+        raise RuntimeError('Incomplete or inconsistent GitHub metadata. Please retry the scan.') from None
+    for scope, group in result.items():
+        print(f"{scope.title()} repositories scanned: {group['scanned']:,}. "
+              f"With source: {group['with_code']:,}. Unique source files: {group['files']:,}.")
     return result
-
-
-def scan_repo(get, rid, info, end, records, trees):
-    name, scope, branch = info
-    base = 'repos/' + name
-    commits = base + '/commits'
-    start = end - DAY * 83
-    args = dict(sha=branch, author=USER, since=f'{start}T00:00:00Z', until=f'{end}T23:59:59Z')
-    matched = False
-    for item in pages(get, commits, **args):
-        sha = item['sha'].lower()
-        stamp = datetime.fromisoformat(item['commit']['committer']['date'].replace('Z','+00:00'))
-        if (item['author']['login'].lower() != USER or not re.fullmatch('[0-9a-f]{40}',sha)
-                or stamp.tzinfo is None or not start <= stamp.astimezone(timezone.utc).date() <= end):
-            raise ValueError('Unexpected commit data.')
-        matched = True
-        when, ids = records.setdefault(sha, (stamp.astimezone(timezone.utc),set()))
-        if rid in ids or stamp != when:
-            raise ValueError('Repeated or inconsistent commit.')
-        ids.add(rid)
-    if not matched:
-        older = get(commits + '?' + urlencode(dict(sha=branch,author=USER,per_page=1)))
-        if type(older) is not list:
-            raise ValueError('Missing contribution history.')
-        if not older:
-            return
-        if len(older) != 1 or older[0]['author']['login'].lower() != USER:
-            raise ValueError('Unexpected contribution history.')
-    response = get(base + '/git/trees/' + quote(branch,safe='') + '?recursive=1')
-    if response.get('truncated') is not False or type(response.get('tree')) is not list:
-        raise RuntimeError('Incomplete file inventory. Previous totals retained.')
-    trees.append([(f['path'], f['size'], f['sha']) for f in response['tree']
-                  if f['type']=='blob' and f['mode'].startswith('100')])
-
-
-def combined(end, public, private, public_trees, private_trees):
-    """Same SHA in public and private counts on the public side only."""
-    if not private_trees:
-        raise RuntimeError('No private contributions visible. Check private access. Saved profile left alone.')
-    private = {k:v for k,v in private.items() if k not in public}
-    both = summarize_activity(end, {**public, **private})
-    return dict(public=summarize_activity(end,public,public_trees),
-                private=summarize_activity(end,private,private_trees),
-                active_days=sum(w['days'] for w in both['weeks']))
-
-
-def paired(end, *, readers=None):
-    """Local session enumerates both scopes. Optional Actions readers see only private repos."""
-    records = {'public':{}, 'private':{}}
-    trees = {'public':[], 'private':[]}
-    known = set()
-    if readers is not None:
-        names = {}
-        _scan(date(1970,1,1),end+DAY,records['public'],names)
-        if not names:
-            raise RuntimeError('Public search returned no projects. Try again after indexing.')
-        trees['public'] = list(_trees(names))
-        known.update(names)
-        sources = [(github(t), 'private') for t in readers]
-    else:
-        sources = [(github(), 'all')]
-    for get, visibility in sources:
-        repos = catalog(get,visibility)
-        if not repos or known.intersection(repos):
-            raise RuntimeError('No repositories visible to a reader, or duplicate coverage.')
-        known.update(repos)
-        for rid, info in repos.items():
-            scope = info[1]
-            scan_repo(get,rid,info,end,records[scope],trees[scope])
-        if catalog(get,visibility) != repos:
-            raise RuntimeError('Repository permissions, name, branch or visibility changed. Retry.')
-    if not trees['public']:
-        raise RuntimeError('No public coverage. Keep previous data.')
-    return combined(end,records['public'],records['private'],trees['public'],trees['private'])
-
-
-def scheduled(end, previous):
-    """Default public job never silently replaces a paired snapshot."""
-    from collect import collect
-    readers = [os.environ[k].strip() for k in SLOTS if os.environ.get(k, '').strip()]
-    if not readers:
-        if 'private' in previous:
-            print('Paired snapshot retained. Run the local refresh to update both sides.')
-            return None
-        current = collect(end, inventory=True)
-        if not current['source']['scanned']:
-            raise RuntimeError('No public projects found. Retaining the previous snapshot.')
-        return current
-    if any(not t.startswith('github_pat_') for t in readers):
-        raise RuntimeError('Use only fine-grained, read-only GitHub credentials for private owners.')
-    return paired(end,readers=readers)

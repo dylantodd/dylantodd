@@ -1,102 +1,117 @@
-"""Offline collector tests with mock responses."""
+"""Synthetic GitHub calendar fragments. No network access or account needed."""
 from datetime import date
 from io import BytesIO
-import json
 from pathlib import Path
 import sys
-import unittest
+from unittest import TestCase
 from unittest.mock import patch
+from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import collect as api
+import collect
 
-END = date(2026, 12, 17)
-
-
-def result(n, when="2026-09-25T00:00:00Z", repo=1):
-    return {"repository": {"private": False, "full_name": f"quiet/name{repo}", "id": repo},
-            "author": {"login": api.USER}, "sha": f"{n:040x}",
-            "commit": {"committer": {"date": when}, "message": "never return this"}}
+END = date(2026, 12, 19)
+DAY = collect.DAY
+START = END - 363 * DAY
 
 
-def page(rows, total=None, incomplete=False):
-    data = {"total_count": len(rows) if total is None else total,
-            "incomplete_results": incomplete, "items": rows}
-    return BytesIO(json.dumps(data).encode())
+def cell(day, count, name=None):
+    name = name or "contribution-day-component-" + day.isoformat()
+    return (
+        f'<td data-date="{day}" id="{name}" data-level="1" role="gridcell"></td>'
+        f'<tool-tip for="{name}" popover="manual">{count} on May 4th.</tool-tip>'
+    )
 
 
-class Collection(unittest.TestCase):
+def response(html):
+    return BytesIO(html.encode("utf-8"))
+
+
+def full(start=START):
+    return "".join(cell(start + DAY * i, f"{i+2} contributions") for i in reversed(range(364)))
+
+
+class CalendarTests(TestCase):
     def setUp(self):
-        network = patch.object(api, "urlopen")
-        self.transport = network.start()
+        network = patch.object(collect, "urlopen")
+        self.network = network.start()
         self.addCleanup(network.stop)
-        timer = patch.object(api.time, "sleep")
-        timer.start()
-        self.addCleanup(timer.stop)
 
-    def read(self, *pages):
-        self.transport.side_effect = pages
-        return api.collect(END)
-
-    def test_boundaries_and_query(self):
-        out = self.read(page([
-            result(1), result(1, repo=2), result(2, "2026-10-01T23:59:59Z"),
-            result(3, "2026-10-02T00:00:00+00:00", 2),
-            result(4, "2026-12-18T00:59:59+01:00", 3),
-        ]))
-        request = self.transport.call_args.args[0]
-        query = parse_qs(urlsplit(request.full_url).query)["q"][0]
-        self.assertIn("committer-date:2026-09-25..2026-12-17", query)
-        self.assertIn(f"author:{api.USER}", query)
-        self.assertIn("is:public", query)
+    def test_calendar_window(self):
+        html = ('<h2>100 contributions in the last year</h2>' + full()
+                + cell(END + DAY, "1 contribution") + cell(START - DAY, "No contributions"))
+        self.network.return_value = response(html)
+        self.assertEqual(collect.collect(END), list(range(2, 366)))
+        self.network.assert_called_once()
+        request = self.network.call_args.args[0]
+        self.assertEqual(request.full_url, "https://github.com/users/dylantodd/contributions")
         self.assertFalse(request.has_header("Authorization"))
-        self.assertEqual(out["weeks"][0], {"commits": 2, "days": 2, "repos": 2})
-        self.assertEqual(out["weeks"][1]["commits"], 1)
-        self.assertEqual(out["weeks"][-1]["commits"], 1)
-        self.assertEqual(out["repos"], 3)
-        self.assertEqual(sum(map(sum, out["hours"])), 4)
-        self.assertEqual(out["hours"][3][19], 2)  # Thursday CDT
-        self.assertEqual(out["hours"][3][17], 1)  # Thursday CST
-        self.assertNotIn("quiet", json.dumps(out))
-        self.assertNotIn("never", json.dumps(out))
+        self.assertFalse(request.has_header("Cookie"))
+        self.assertEqual(request.get_method(), "GET")
 
-    def test_pagination(self):
-        data = self.read(page([result(i) for i in range(100)], 101), page([result(100)], 101))
-        self.assertEqual(data["weeks"][0]["commits"], 101)
-        self.assertIn("page=2", self.transport.call_args.args[0].full_url)
+    def test_english_counts_and_tooltip_order(self):
+        html = (
+            '<tool-tip for="other">unrelated</tool-tip>'
+            '<tool-tip for="last">1,234 contributions on December 19th.</tool-tip>'
+            '<td id="first" data-date="2025-12-21"></td>'
+            '<td id="next" data-date="2025-12-22"></td>'
+            '<td id="last" data-date="2026-12-19"></td>'
+            '<tool-tip for="next">No&nbsp;contributions on December 22nd.</tool-tip>'
+            '<tool-tip for="first">  <strong>1</strong> contribution on December 21st. </tool-tip>'
+        )
+        self.network.return_value = response(html)
+        self.assertEqual(collect._read(collect.CALENDAR),
+                         {START: 1, START + DAY: 0, END: 1234})
 
-    def test_truncated_and_drift(self):
-        for pages in [(page([result(1)], 20),),
-                      (page([result(i) for i in range(100)], 101), page([result(100)], 100)),
-                      (page([], 1001), page([]), page([]))]:
-            with self.assertRaises(RuntimeError):
-                self.read(*pages)
+    def test_previous_year_recovery(self):
+        html = full().replace(cell(START, "2 contributions"), "")
+        self.network.side_effect = [response(html), response(cell(START, "2 contributions"))]
+        self.assertEqual(collect.collect(END), list(range(2, 366)))
+        self.assertEqual(self.network.call_count, 2)
+        query = urlsplit(self.network.call_args.args[0].full_url).query
+        self.assertEqual(parse_qs(query), {"from": ["2025-01-01"], "to": ["2025-12-31"]})
 
-    def test_bad_rows(self):
-        for rows in [[result(1), result(1)],
-                     [result(1), result(1, "2026-12-01T06:30:00Z", 2)],
-                     [result(1, "2026-12-18T00:00:00Z")],
-                     [result(1, "2026-09-24T23:59:59Z")],
-                     [result(1, "2026-09-25T04:00:00")],
-                     [dict(result(1), author=None)], [dict(result(1), sha="")],
-                     [dict(result(1), author={"login":"other"})]]:
-            with self.assertRaises(ValueError):
-                self.read(page(rows))
-        for overrides in [{"private": True}, {"visibility": "internal"}, {"id": None},
-                          {"full_name": "broken"}]:
-            row = result(1)
-            row["repository"].update(overrides)
-            with self.assertRaises(ValueError):
-                self.read(page([row]))
+    def test_missing_day_never_becomes_zero(self):
+        self.network.side_effect = [response(full(START + DAY)), response("")]
+        with self.assertRaises(ValueError):
+            collect.collect(END)
 
-    def test_incomplete_retry_then_fail_or_empty(self):
+    def test_mismatched_overlap(self):
+        self.network.side_effect = [response(full(START + DAY)), response(full())]
+        with self.assertRaises(ValueError):
+            collect.collect(END)
+
+    def test_invalid_identifiers_and_duplicate_counts(self):
+        good = cell(END, "1 contribution", "abc")
+        errors = [
+            good + cell(END, "2 contributions", "other"),
+            good + cell(END - DAY, "1 contribution", "abc"),
+            good + '<tool-tip for="abc">1 contribution</tool-tip>',
+            '<td data-date="2026-12-19" id="empty" data-level="0"></td>',
+            good.replace('id="abc"', ""),
+            good.replace("2026-12-19", "2026-13-19"),
+        ]
+        for html in errors:
+            with self.subTest(html=html):
+                self.network.return_value = response(html)
+                with self.assertRaises(ValueError):
+                    collect.collect(END)
+
+    def test_invalid_labels(self):
+        for value in ("-1 contributions", "2.5 contributions", "1,2 contributions",
+                      "unknown contributions", "1 contributions", "5 commits", ""):
+            with self.subTest(value=value):
+                self.network.return_value = response(cell(END, value))
+                with self.assertRaises(ValueError):
+                    collect.collect(END)
+
+    def test_leap_day(self):
+        first = date(2024, 1, 1)
+        self.network.return_value = response(full(first))
+        self.assertEqual(collect.collect(first + 363 * DAY)[59], 61)
+
+    def test_unavailable(self):
+        self.network.side_effect = URLError("Offline")
         with self.assertRaises(RuntimeError):
-            self.read(*(page([], incomplete=True) for _ in range(3)))
-        out = self.read(page([], incomplete=True), page([]))
-        self.assertEqual(sum(w["commits"] for w in out["weeks"]), 0)
-        self.assertEqual(out["repos"], 0)
-
-
-if __name__ == "__main__":
-    unittest.main()
+            collect.collect(END)

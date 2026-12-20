@@ -1,216 +1,148 @@
-"""Generate the profile, accessible SVGs and the optional weekly breakdown."""
-import argparse
+"""Build self-contained charts from daily totals and an optional local language scan."""
+from argparse import ArgumentParser
 from base64 import b64encode
-from datetime import date, datetime, timedelta, timezone
-from charts import weekly, clock, mix, day, timespan, DAYS, total, pair
+from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 from xml.etree import ElementTree
+
+import charts
+from collect import collect, DAY, DAYS
+from sources import LANGUAGE
 
 ROOT = Path(__file__).resolve().parents[1]
 START, STOP = "<!-- activity:begin -->", "<!-- activity:end -->"
 
 
-def validate(data):
-    def count(n):
-        return type(n) is int and n >= 0
-
-    if type(data) is not dict or set(data) != {'end','repos','hours','weeks','source'} or type(data['weeks']) is not list or any(
-            set(w) != {'days','repos','commits'} for w in data['weeks']):
-        raise ValueError('Unexpected snapshot field')
-    end = date.fromisoformat(data["end"])
-    if end.isoformat() != data['end'] or data['source']['as_of'] != (end+timedelta(days=1)).isoformat():
-        raise ValueError('Unexpected date range.')
-    check_source(data['source'])
-    valid_weeks = len(data["weeks"]) == 12 and all(
-        all(count(w[k]) for k in ("days", "repos", "commits"))
-        and w["days"] <= min(7, w["commits"])
-        and w["repos"] <= data["repos"]
-        and bool(w["commits"]) == bool(w["days"]) == bool(w["repos"])
-        for w in data["weeks"])
-    valid_hours = type(data["hours"]) is list and len(data["hours"]) == 7 and all(
-        type(row) is list and len(row) == 24 and all(count(h) for h in row) for row in data["hours"])
-    if not (count(data["repos"]) and valid_weeks and valid_hours):
-        raise ValueError("Invalid snapshot dimensions or counts")
-    if sum(sum(row) for row in data["hours"]) != sum(w["commits"] for w in data["weeks"]):
-        raise ValueError("Weekly and hourly totals disagree")
-    if data['repos']>sum(w['repos'] for w in data['weeks']):
-        raise ValueError('Inconsistent repository count.')
-    return end - timedelta(days=83), end
+def valid_date(s):
+    d = date.fromisoformat(s)
+    if d.isoformat() != s:
+        raise ValueError('Unexpected date format.')
+    return d
 
 
 def check_source(s):
-    from sources import LANGUAGE
-    valid=set(LANGUAGE.values())
-    if type(s) is not dict or type(s.get('bytes')) is not dict or not set(s)=={'scanned','with_code','files','bytes','as_of'}:
-        raise ValueError('Unexpected keys in language data')
-    if date.fromisoformat(s["as_of"]).isoformat()!=s["as_of"]:
-        raise ValueError("Unexpected date format.")
-    if not all(type(s[k]) is int and s[k]>=0 for k in ('with_code','scanned','files')):
-        raise ValueError('Invalid inventory')
-    valid_bytes=all(k in valid and type(n) is int and n>0 for k,n in s['bytes'].items())
-    if (not valid_bytes or s['with_code']>s['scanned'] or len(s['bytes'])>s['files']
-           or bool(s['bytes'])!=bool(s['with_code']) or bool(s['bytes'])!=bool(s['files'])):
-        raise ValueError('Invalid inventory totals')
+    if (type(s) is not dict or set(s) != {'scanned','with_code','files','bytes','as_of'}
+            or type(s['bytes']) is not dict):
+        raise ValueError('Unexpected language fields.')
+    valid_date(s['as_of'])
+    if not all(type(s[k]) is int and s[k]>=0 for k in ('scanned','with_code','files')):
+        raise ValueError('Unexpected inventory count.')
+    if (s['scanned']<=0 or s['with_code']>s['scanned'] or len(s['bytes'])>s['files']
+            or bool(s['bytes'])!=bool(s['with_code']) or bool(s['bytes'])!=bool(s['files'])
+            or any(k not in LANGUAGE.values() or type(v) is not int or v<1 for k,v in s['bytes'].items())):
+        raise ValueError('Invalid language totals.')
 
 
-def check(data):
-    if 'private' not in data:
-        return validate(data)
-    if type(data) is not dict or set(data) != {'public','private','active_days'}:
-        raise ValueError('Unexpected paired snapshot field.')
-    a,b=pair(data)
-    bounds=validate(a)
-    if bounds != validate(b):
-        raise ValueError('Mismatched public and private dates.')
-    lo=sum(max(x['days'],y['days']) for x,y in zip(a['weeks'],b['weeks']))
-    hi=sum(min(7,x['days']+y['days']) for x,y in zip(a['weeks'],b['weeks']))
-    if type(data['active_days']) is not int or not lo<=data['active_days']<=hi:
-        raise ValueError('Invalid count of unique active days.')
-    return bounds
+def validate(data):
+    if type(data) is not dict or set(data) not in ({'daily','end'}, {'daily','end','languages'}):
+        raise ValueError('Unexpected snapshot fields.')
+    end=valid_date(data['end'])
+    values=data['daily']
+    if (type(values) is not list or len(values)!=DAYS
+            or any(type(v) is not int or v<0 or v>1000000 for v in values)):
+        raise ValueError('Expected 52 complete weeks of daily totals.')
+    if 'languages' in data:
+        groups=data['languages']
+        if type(groups) is not dict or set(groups)!={'public','private'}:
+            raise ValueError('Expected both public and private language totals.')
+        for group in groups.values():
+            check_source(group)
+        if groups['public']['as_of']!=groups['private']['as_of']:
+            raise ValueError('Language scan dates disagree.')
+    return end
 
 
-def readme(data,start,end):
-    groups=pair(data)
-    dual=len(groups)==2
-    names=['Public','Private'] if dual else ['Public']
-    counts=[sum(sum(g['hours'][i]) for g in groups) for i in range(7)]
-    alt=f"{timespan(start,end)}. " + ', '.join(f'{total(g):,} {name.lower()} commits' for g,name in zip(groups,names))
-    detail=", ".join(f"{d} {n}" for d,n in zip(DAYS,counts))
-    inventory=[g['source'] for g in groups]
-    keys=sorted(set().union(*(s['bytes'] for s in inventory)),
-                key=lambda k:(-sum(s['bytes'].get(k,0) for s in inventory),k))
-    shares=[]
-    for name,s in zip(names,inventory):
-        amount=sum(s['bytes'].values())
-        share=', '.join(f'{k} {v/amount:.1%}' for k,v in sorted(s['bytes'].items(),key=lambda x:-x[1]))
-        shares.append(f"{name} source. {share or 'No matching files'}")
-    cols=' | '.join(f'{name} bytes | Share' for name in names)
-    languages=[f'| Language | {cols} |','| --- |'+' ---: | ---: |'*len(groups)]
-    for k in keys+['**Total**']:
-        entry='| '+k+' |'
-        for s in inventory:
-            size=sum(s['bytes'].values())
-            n=size if k=='**Total**' else s['bytes'].get(k,0)
-            pct=f'{n/size:.2%}' if size else '0%'
-            entry+=f' {n:,} | {pct} |'
-        languages.append(entry)
-    info=' '.join(f"{name} work includes {s['files']:,} distinct source files in {s['with_code']} of {s['scanned']} repos."
-                  for name,s in zip(names,inventory))
-    weeks=['| Week starting | '+' | '.join(n+' commits | Repos | Days' for n in names)+' |',
-           '| --- |'+' ---: | ---: | ---: |'*len(names)]
-    for i in reversed(range(12)):
-        line='| '+day(start+timedelta(days=i*7))+' |'
-        for group in groups:
-            w=group['weeks'][i]
-            line+=f" {w['commits']:,} | {w['repos']} | {w['days']} |"
-        weeks.append(line)
-    hours=['| Day | '+' | '.join(f'{i:02}' for i in range(0,24,2))+' |','| --- |'+' ---: |'*12]
-    for j,label in enumerate(DAYS):
-        row=[sum(sum(g['hours'][j][i:i+2]) for g in groups) for i in range(0,24,2)]
-        hours.append('| '+label+' | '+' | '.join(str(x) if x else '·' for x in row)+' |')
-    groups_text='public and private repositories' if dual else 'public repositories'
-    public_note=' Shared commits count once, on the public side. Active days count a shared date once.' if dual else ''
-    colors=' Teal marks public commits and amber marks private ones.' if dual else ''
-    return f"""{START}
-![{alt}.](./assets/activity.svg)
-
-![{'. '.join(shares)}.](./assets/languages.svg)
-
-![Commits by weekday in Central time. {detail}.](./assets/hours.svg)
-
-<details>
-<summary>Weekly activity</summary>
-
-{chr(10).join(weeks)}
-
-I count my commits on default branches of {groups_text} over 84 complete UTC days. Each point shows a weekly total. The dots beneath it represent individual commits, sampled proportionally above 300 per week.{colors}{public_note}
-
-</details>
-
-<details>
-<summary>Languages and file counts</summary>
-
-{info}
-
-{chr(10).join(languages)}
-
-The language mix covers the latest default branches of non-fork repos I've contributed to, including older projects. Identical files count once per visibility group. I include static sites under `dist/` and skip common third-party and minified files. These percentages include collaborators' code and templates.
-
-</details>
-
-<details>
-<summary>Commit times by weekday</summary>
-
-{chr(10).join(hours)}
-
-Each column starts a two-hour block in U.S. Central time. Circle area represents commit count. The largest blocks appear in amber.
-
-</details>
-{STOP}"""
+def readme(data):
+    end=validate(data)
+    daily=data['daily']
+    a=charts.timespan(end-83*DAY,end)
+    b=charts.timespan(end-363*DAY,end)
+    labels=', '.join(map(str,charts.weeks(daily[-84:])))
+    lines=[START,
+        f"![{a}. {sum(daily[-84:]):,} public and private GitHub contributions over {sum(bool(v) for v in daily[-84:])} active days. Weekly totals in order, {labels}.](./assets/activity.svg)",
+        "",f"![{b}. {sum(daily):,} contributions in 52 weeks, clockwise from the top. {sum(daily[:-84]):,} in the first 40 weeks and {sum(daily[-84:]):,} in the last 12.](./assets/year.svg)"]
+    if 'languages' in data:
+        summary=[]
+        for name in ('public','private'):
+            group=data['languages'][name]
+            amount=sum(group['bytes'].values())
+            shares=', '.join(f'{k} {charts.percent(v,amount)}' for k,v in group['bytes'].items())
+            summary.append(f"{name.title()} source by bytes. {shares or 'No matching files'}.")
+        lines.extend(['',f"![{' '.join(summary)}](./assets/languages.svg)"])
+    return '\n'.join(lines+[STOP])
 
 
 def build(data,root=ROOT):
-    a,b=check(data)
+    end=validate(data)
     stamp=b64encode((root/'assets/stamp.png').read_bytes()).decode('ascii')
     old=(root/'README.md').read_text(encoding='utf-8')
     if old.count(START)!=1 or old.count(STOP)!=1 or old.index(START)>old.index(STOP):
-        raise ValueError('Expected exactly one activity block')
-    md=old.split(START)[0]+readme(data,a,b)+old.split(STOP)[1]
-    result={'assets/activity.svg':weekly(data,a,b,stamp),'assets/hours.svg':clock(data),
-            'assets/languages.svg':mix(data),'snapshot.json':json.dumps(data,indent=2)+'\n','README.md':md}
+        raise ValueError('Expected exactly one activity block.')
+    result={'README.md':old.split(START)[0]+readme(data)+old.split(STOP)[1],
+            'assets/activity.svg':charts.weekly(data['daily'],end,stamp),
+            'assets/year.svg':charts.year(data['daily'],end),
+            'snapshot.json':json.dumps(data,separators=(',',':'))+'\n'}
+    if 'languages' in data:
+        result['assets/languages.svg']=charts.mix(data['languages'])
     for k,s in result.items():
         if k.endswith('.svg'):
             ElementTree.fromstring(s)
     for k,s in result.items():
         (root/k).write_text(s,encoding='utf-8',newline='\n')
+    # Remove only the two obsolete generated assets, including on a v2 overlay.
+    (root/'assets/hours.svg').unlink(missing_ok=True)
+    if 'languages' not in data:
+        (root/'assets/languages.svg').unlink(missing_ok=True)
+
+
+def refresh(saved,end,*,accept_drop=False):
+    last=validate(saved)
+    if end<last:
+        raise RuntimeError('Check the system date. The saved snapshot is newer.')
+    fresh=collect(end)
+    overlap=DAYS-(end-last).days
+    if overlap>0 and not accept_drop:
+        before=sum(saved['daily'][-overlap:])
+        after=sum(fresh[:overlap])
+        if after<before*.90:
+            raise RuntimeError('Overlapping calendar dates lost over 10% of their contributions. '
+                               'Check private sharing and GitHub indexing before accepting a drop.')
+    updated=dict(saved,end=end.isoformat(),daily=fresh)
+    validate(updated)
+    return updated
 
 
 def main():
-    parser=argparse.ArgumentParser(description='Generate Dylan Todd’s GitHub profile graphics.')
+    parser=ArgumentParser(description='Generate Dylan Todd’s GitHub profile graphics.')
     mode=parser.add_mutually_exclusive_group()
-    mode.add_argument('--all',action='store_true',help='Refresh public and private totals via the local gh login.')
-    mode.add_argument('--public',action='store_true',help='Explicitly replace any paired data with public activity.')
-    mode.add_argument('--refresh',action='store_true',help='Weekly refresh. Preserve a paired snapshot without readers.')
+    mode.add_argument('--refresh',action='store_true',help='Update the shared calendar. Preserve both language charts.')
+    mode.add_argument('--all',action='store_true',help='Add or refresh both language donuts using the local gh login.')
+    mode.add_argument('--no-languages',action='store_true',help='Remove the language snapshot and both donuts.')
+    parser.add_argument('--accept-drop',action='store_true',help='Allow a verified decrease in historical calendar counts or private coverage.')
     args=parser.parse_args()
     today=datetime.now(timezone.utc).date()
-    end=today-timedelta(days=1)
-    saved=json.loads((ROOT/'snapshot.json').read_text(encoding='utf8'))
-    if args.all:
-        from portfolio import paired
-        data=paired(end)
-        if 'private' in saved:
-            previous=saved['private']['source']['scanned']
-            now=data['private']['source']['scanned']
-            if now<previous:
-                print(f'Private repository coverage fell from {previous} to {now}. Check organization access.')
-                if input('Replace the saved totals? [y/N] ').lower()!='y':
-                    return
-    elif args.public:
-        from collect import collect
-        data=collect(end, inventory=True)
-        if not data['source']['scanned']:
-            raise RuntimeError('No public coverage. Keep previous snapshot.')
-    elif args.refresh:
-        from portfolio import scheduled
-        data=scheduled(end,saved)
-        if data is None:
-            return
-        if 'private' in saved and data['private']['source']['scanned'] < saved['private']['source']['scanned']:
-            raise RuntimeError('Private coverage dropped. Verify access, then refresh locally.')
-    else:
-        data=saved
+    data=json.loads((ROOT/'snapshot.json').read_text(encoding='utf8'))
+    validate(data)
+    if args.refresh:
+        data=refresh(data,today-DAY,accept_drop=args.accept_drop)
+    elif args.all:
+        from portfolio import inventory
+        groups=inventory(today)
+        if 'languages' in data and not args.accept_drop:
+            if groups['private']['scanned']<data['languages']['private']['scanned']:
+                raise RuntimeError('Private coverage fell. Check organization access before accepting a drop.')
+        data['languages']=groups
+    elif args.no_languages:
+        data.pop('languages',None)
     build(data)
-    print('Profile generated. Review README.md, snapshot.json and the three SVGs before committing.')
-    if 'private' in data:
-        for name in ['public','private']:
-            print(f"{name.title()} repos in inventory: {data[name]['source']['scanned']}")
+    print('Profile ready. Review the generated charts and aggregates before committing.')
 
 
 if __name__=='__main__':
     try:
         main()
-    except RuntimeError as err:
-        raise SystemExit(str(err)) from None
-    except (ValueError,KeyError,TypeError,AttributeError,EOFError,OSError,IndexError):
-        raise SystemExit('Cannot validate the data or write the profile. Check access, dates and file permissions.') from None
+    except (ValueError,RuntimeError) as exc:
+        raise SystemExit(str(exc)) from None
+    except (KeyError,TypeError,AttributeError,OSError,IndexError):
+        raise SystemExit('Cannot verify or write the profile. Check access and input format.') from None
