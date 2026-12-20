@@ -248,16 +248,16 @@
     ]
   ],
   "source": {
-    "scanned": 13,
-    "with_code": 8,
-    "files": 138,
+    "scanned": 15,
+    "with_code": 10,
+    "files": 315,
     "bytes": {
-      "CSS": 323277,
-      "HTML": 182673,
-      "JavaScript": 164986,
-      "SCSS": 138886,
+      "HTML": 1456569,
+      "JavaScript": 429654,
+      "SCSS": 404747,
+      "CSS": 324607,
       "Less": 82626,
-      "Python": 35430,
+      "Python": 61053,
       "Swift": 13497
     },
     "as_of": "2026-12-20"

@@ -1,7 +1,7 @@
 <!-- activity:begin -->
 ![Sep 27 – Dec 19, 2026. 18 public commits.](./assets/activity.svg)
 
-![Public source. CSS 34.3%, HTML 19.4%, JavaScript 17.5%, SCSS 14.8%, Less 8.8%, Python 3.8%, Swift 1.4%.](./assets/languages.svg)
+![Public source. HTML 52.5%, JavaScript 15.5%, SCSS 14.6%, CSS 11.7%, Less 3.0%, Python 2.2%, Swift 0.5%.](./assets/languages.svg)
 
 ![Commits by weekday in Central time. Mon 0, Tue 7, Wed 1, Thu 0, Fri 7, Sat 0, Sun 3.](./assets/hours.svg)
 
@@ -30,18 +30,18 @@ I count my commits on default branches of public repositories over 84 complete U
 <details>
 <summary>Languages and file counts</summary>
 
-Public work includes 138 distinct source files in 8 of 13 repos.
+Public work includes 315 distinct source files in 10 of 15 repos.
 
 | Language | Public bytes | Share |
 | --- | ---: | ---: |
-| CSS | 323,277 | 34.34% |
-| HTML | 182,673 | 19.40% |
-| JavaScript | 164,986 | 17.53% |
-| SCSS | 138,886 | 14.75% |
-| Less | 82,626 | 8.78% |
-| Python | 35,430 | 3.76% |
-| Swift | 13,497 | 1.43% |
-| **Total** | 941,375 | 100.00% |
+| HTML | 1,456,569 | 52.53% |
+| JavaScript | 429,654 | 15.50% |
+| SCSS | 404,747 | 14.60% |
+| CSS | 324,607 | 11.71% |
+| Less | 82,626 | 2.98% |
+| Python | 61,053 | 2.20% |
+| Swift | 13,497 | 0.49% |
+| **Total** | 2,772,753 | 100.00% |
 
 The language mix covers the latest default branches of non-fork repos I've contributed to, including older projects. Identical files count once per visibility group. I include static sites under `dist/` and skip common third-party and minified files. These percentages include collaborators' code and templates.
 
