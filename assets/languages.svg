@@ -1,104 +1,108 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-width="800" height="209" viewBox="0 0 800 209" role="img" aria-labelledby="heading">
-<title id="heading">Share of unique source file bytes in public repositories</title>
+ width="840" height="312" viewBox="0 0 840 312" role="img" aria-labelledby="title desc">
+<title id="title">Source languages</title><desc id="desc">Language percentages by distinct file bytes. Full values in the accompanying table.</desc>
 <defs>
- <linearGradient id="ground" x2="1" y2=".38"><stop stop-color="#0b131c"/><stop offset=".6" stop-color="#101e29"/><stop offset="1" stop-color="#151a1e"/></linearGradient>
- <radialGradient id="halo">
-   <stop stop-color="#ffe5bc" stop-opacity=".64"/><stop offset=".2" stop-color="#e7be93" stop-opacity=".24"/><stop offset="1" stop-color="#d79b62" stop-opacity="0"/>
- </radialGradient>
- <linearGradient id="trace"><stop stop-color="#7cb9c6"/><stop offset=".6" stop-color="#c3e4dd"/><stop offset="1" stop-color="#eac49d"/></linearGradient>
- <linearGradient id="fill" x2="0" y2="1"><stop stop-color="#8dbdc5" stop-opacity=".21"/><stop offset="1" stop-color="#7aabbf" stop-opacity="0"/></linearGradient>
- <clipPath id="window"><rect width="800" height="209" rx="16"/></clipPath>
+ <linearGradient id="sky" x2=".95" y2=".42"><stop stop-color="#0c1522"/><stop offset=".72" stop-color="#102330"/><stop offset="1" stop-color="#14222c"/></linearGradient>
+ <linearGradient id="ray" x2="1" y2="0"><stop stop-color="#63b9c5"/><stop offset=".55" stop-color="#a8dfd1"/><stop offset="1" stop-color="#f7c48e"/></linearGradient>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#88d5cf" stop-opacity=".19"/><stop offset="1" stop-color="#75cbd1" stop-opacity=".01"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffde9a" stop-opacity=".62"/><stop offset=".19" stop-color="#f8c585" stop-opacity=".25"/><stop offset="1" stop-color="#f4b473" stop-opacity="0"/></radialGradient>
 </defs>
-<g clip-path="url(#window)" font-family="Arial, Helvetica, sans-serif">
-<rect width="800" height="209" fill="url(#ground)"/>
-<text x="30" y="39" text-anchor="start" fill="#edcca3" font-weight="600" letter-spacing="1.9" font-size="16">SOURCE MIX</text>
-<text x="770" y="39" text-anchor="end" fill="#a6bac4" font-weight="400" letter-spacing="0" font-size="17">825 unique files  /  65 repos</text>
-<rect x="30.000" y="62" width="286.417" height="18" fill="#9acee0" opacity=".9"/>
-<path d="M30.00 64.00 Q173.2 56.0 316.42 77.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 65.38 Q173.2 58.6 316.42 75.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 66.76 Q173.2 61.2 316.42 74.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 68.14 Q173.2 63.8 316.42 73.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 69.52 Q173.2 66.4 316.42 72.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 70.90 Q173.2 69.0 316.42 70.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 72.28 Q173.2 71.6 316.42 69.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 73.66 Q173.2 74.2 316.42 68.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 75.04 Q173.2 76.8 316.42 67.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 76.42 Q173.2 79.4 316.42 65.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M30.00 77.80 Q173.2 82.0 316.42 64.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<circle cx="37.0" cy="115.0" r="6.0" fill="#9acee0" opacity="1.00"/>
-<text x="55" y="121" text-anchor="start" fill="#f3eee4" font-weight="400" letter-spacing="0" font-size="19">HTML</text>
-<text x="258" y="121" text-anchor="end" fill="#9acee0" font-weight="600" letter-spacing="0" font-size="19">38.7%</text>
-<rect x="316.417" y="62" width="192.380" height="18" fill="#e5bb87" opacity=".9"/>
-<path d="M316.42 64.00 Q412.6 56.0 508.80 77.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 65.38 Q412.6 58.6 508.80 75.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 66.76 Q412.6 61.2 508.80 74.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 68.14 Q412.6 63.8 508.80 73.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 69.52 Q412.6 66.4 508.80 72.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 70.90 Q412.6 69.0 508.80 70.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 72.28 Q412.6 71.6 508.80 69.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 73.66 Q412.6 74.2 508.80 68.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 75.04 Q412.6 76.8 508.80 67.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 76.42 Q412.6 79.4 508.80 65.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 77.80 Q412.6 82.0 508.80 64.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M316.42 62v18" stroke="#111c28" stroke-width="1.5"/>
-<circle cx="289.0" cy="115.0" r="6.0" fill="#e5bb87" opacity="1.00"/>
-<text x="307" y="121" text-anchor="start" fill="#f3eee4" font-weight="400" letter-spacing="0" font-size="19">CSS</text>
-<text x="510" y="121" text-anchor="end" fill="#e5bb87" font-weight="600" letter-spacing="0" font-size="19">26.0%</text>
-<rect x="508.797" y="62" width="140.907" height="18" fill="#aed1b7" opacity=".9"/>
-<path d="M508.80 64.00 Q579.3 56.0 649.70 77.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 65.38 Q579.3 58.6 649.70 75.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 66.76 Q579.3 61.2 649.70 74.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 68.14 Q579.3 63.8 649.70 73.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 69.52 Q579.3 66.4 649.70 72.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 70.90 Q579.3 69.0 649.70 70.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 72.28 Q579.3 71.6 649.70 69.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 73.66 Q579.3 74.2 649.70 68.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 75.04 Q579.3 76.8 649.70 67.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 76.42 Q579.3 79.4 649.70 65.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 77.80 Q579.3 82.0 649.70 64.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M508.80 62v18" stroke="#111c28" stroke-width="1.5"/>
-<circle cx="541.0" cy="115.0" r="6.0" fill="#aed1b7" opacity="1.00"/>
-<text x="559" y="121" text-anchor="start" fill="#f3eee4" font-weight="400" letter-spacing="0" font-size="19">SCSS</text>
-<text x="762" y="121" text-anchor="end" fill="#aed1b7" font-weight="600" letter-spacing="0" font-size="19">19.0%</text>
-<rect x="649.704" y="62" width="102.194" height="18" fill="#c2b4de" opacity=".9"/>
-<path d="M649.70 64.00 Q700.8 56.0 751.90 77.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 65.38 Q700.8 58.6 751.90 75.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 66.76 Q700.8 61.2 751.90 74.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 68.14 Q700.8 63.8 751.90 73.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 69.52 Q700.8 66.4 751.90 72.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 70.90 Q700.8 69.0 751.90 70.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 72.28 Q700.8 71.6 751.90 69.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 73.66 Q700.8 74.2 751.90 68.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 75.04 Q700.8 76.8 751.90 67.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 76.42 Q700.8 79.4 751.90 65.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 77.80 Q700.8 82.0 751.90 64.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M649.70 62v18" stroke="#111c28" stroke-width="1.5"/>
-<path d="M31 143 L257 143" stroke="#a6bac4" stroke-opacity="0.16" stroke-width="1" fill="none"/>
-<circle cx="37.0" cy="166.0" r="6.0" fill="#c2b4de" opacity="1.00"/>
-<text x="55" y="172" text-anchor="start" fill="#f3eee4" font-weight="400" letter-spacing="0" font-size="19">JavaScript</text>
-<text x="258" y="172" text-anchor="end" fill="#c2b4de" font-weight="600" letter-spacing="0" font-size="19">13.8%</text>
-<rect x="751.897" y="62" width="15.397" height="18" fill="#de9384" opacity=".9"/>
-<path d="M751.90 64.00 Q759.6 56.0 767.29 77.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 65.38 Q759.6 58.6 767.29 75.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 66.76 Q759.6 61.2 767.29 74.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 68.14 Q759.6 63.8 767.29 73.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 69.52 Q759.6 66.4 767.29 72.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 70.90 Q759.6 69.0 767.29 70.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 72.28 Q759.6 71.6 767.29 69.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 73.66 Q759.6 74.2 767.29 68.25" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 75.04 Q759.6 76.8 767.29 67.00" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 76.42 Q759.6 79.4 767.29 65.75" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 77.80 Q759.6 82.0 767.29 64.50" stroke="#fff7ea" opacity=".28" fill="none" stroke-width=".75"/>
-<path d="M751.90 62v18" stroke="#111c28" stroke-width="1.5"/>
-<path d="M283 143 L509 143" stroke="#a6bac4" stroke-opacity="0.16" stroke-width="1" fill="none"/>
-<circle cx="289.0" cy="166.0" r="6.0" fill="#de9384" opacity="1.00"/>
-<text x="307" y="172" text-anchor="start" fill="#f3eee4" font-weight="400" letter-spacing="0" font-size="19">Less</text>
-<text x="510" y="172" text-anchor="end" fill="#de9384" font-weight="600" letter-spacing="0" font-size="19">2.1%</text>
-<rect x="767.294" y="62" width="2.706" height="18" fill="#a8b1bb" opacity=".9"/>
-<path d="M767.29 62v18" stroke="#111c28" stroke-width="1.5"/>
-<path d="M535 143 L761 143" stroke="#a6bac4" stroke-opacity="0.16" stroke-width="1" fill="none"/>
-<circle cx="541.0" cy="166.0" r="6.0" fill="#a8b1bb" opacity="1.00"/>
-<text x="559" y="172" text-anchor="start" fill="#f3eee4" font-weight="400" letter-spacing="0" font-size="19">Other</text>
-<text x="762" y="172" text-anchor="end" fill="#a8b1bb" font-weight="600" letter-spacing="0" font-size="19">0.4%</text>
+<g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect width="840" height="312" rx="15" fill="url(#sky)"/>
+<text x="32.00" y="41.00" font-size="16" font-weight="700" text-anchor="start" fill="#f4c48e" letter-spacing="2">LANGUAGES</text>
+<text x="807.00" y="41.00" font-size="16" font-weight="400" text-anchor="end" fill="#a2b8ca" letter-spacing="0">Unique source bytes  /  2026-12-20</text>
+<path d="M32 64L808 64" stroke="#a2b8ca" opacity="0.25"/>
+<circle cx="154" cy="186" r="88" stroke="#213646" stroke-width="22" fill="none"/>
+<circle cx="154" cy="186" r="88" fill="none" stroke="#8cd7cd" stroke-width="22" stroke-dasharray="189.878017 552.920307" transform="rotate(-90.000000 154 186)"><title>CSS 34.3%</title></circle>
+<circle cx="154" cy="186" r="88" fill="none" stroke="#f4c48e" stroke-width="22" stroke-dasharray="107.293705 552.920307" transform="rotate(33.627375 154 186)"><title>HTML 19.4%</title></circle>
+<circle cx="154" cy="186" r="88" fill="none" stroke="#9cbbf7" stroke-width="22" stroke-dasharray="96.905176 552.920307" transform="rotate(103.485062 154 186)"><title>JavaScript 17.5%</title></circle>
+<circle cx="154" cy="186" r="88" fill="none" stroke="#c9aceb" stroke-width="22" stroke-dasharray="81.575238 552.920307" transform="rotate(166.578898 154 186)"><title>SCSS 14.8%</title></circle>
+<circle cx="154" cy="186" r="88" fill="none" stroke="#ed9989" stroke-width="22" stroke-dasharray="48.530706 552.920307" transform="rotate(219.691589 154 186)"><title>Less 8.8%</title></circle>
+<circle cx="154" cy="186" r="88" fill="none" stroke="#c8da8a" stroke-width="22" stroke-dasharray="20.809950 552.920307" transform="rotate(251.289369 154 186)"><title>Python 3.8%</title></circle>
+<circle cx="154" cy="186" r="88" fill="none" stroke="#79c5ed" stroke-width="22" stroke-dasharray="7.927516 552.920307" transform="rotate(264.838486 154 186)"><title>Swift 1.4%</title></circle>
+<path d="M258.0 186.0L262.0 186.0" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M257.43 196.87L259.22 197.06" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M255.73 207.62L257.49 208.0" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M252.91 218.14L254.62 218.69" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M249.01 228.3L250.65 229.03" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M244.07 238.0L247.53 240.0" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M238.14 247.13L239.59 248.19" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M231.29 255.59L232.62 256.79" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M223.59 263.29L224.79 264.62" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M215.13 270.14L216.19 271.59" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M206.0 276.07L208.0 279.53" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M196.3 281.01L197.03 282.65" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M186.14 284.91L186.69 286.62" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M175.62 287.73L176.0 289.49" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M164.87 289.43L165.06 291.22" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M154.0 290.0L154.0 294.0" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M143.13 289.43L142.94 291.22" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M132.38 287.73L132.0 289.49" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M121.86 284.91L121.31 286.62" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M111.7 281.01L110.97 282.65" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M102.0 276.07L100.0 279.53" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M92.87 270.14L91.81 271.59" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M84.41 263.29L83.21 264.62" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M76.71 255.59L75.38 256.79" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M69.86 247.13L68.41 248.19" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M63.93 238.0L60.47 240.0" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M58.99 228.3L57.35 229.03" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M55.09 218.14L53.38 218.69" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M52.27 207.62L50.51 208.0" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M50.57 196.87L48.78 197.06" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M50.0 186.0L46.0 186.0" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M50.57 175.13L48.78 174.94" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M52.27 164.38L50.51 164.0" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M55.09 153.86L53.38 153.31" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M58.99 143.7L57.35 142.97" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M63.93 134.0L60.47 132.0" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M69.86 124.87L68.41 123.81" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M76.71 116.41L75.38 115.21" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M84.41 108.71L83.21 107.38" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M92.87 101.86L91.81 100.41" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M102.0 95.93L100.0 92.47" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M111.7 90.99L110.97 89.35" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M121.86 87.09L121.31 85.38" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M132.38 84.27L132.0 82.51" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M143.13 82.57L142.94 80.78" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M154.0 82.0L154.0 78.0" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M164.87 82.57L165.06 80.78" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M175.62 84.27L176.0 82.51" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M186.14 87.09L186.69 85.38" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M196.3 90.99L197.03 89.35" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M206.0 95.93L208.0 92.47" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M215.13 101.86L216.19 100.41" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M223.59 108.71L224.79 107.38" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M231.29 116.41L232.62 115.21" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M238.14 124.87L239.59 123.81" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M244.07 134.0L247.53 132.0" stroke="#a2b8ca" opacity="0.35"/>
+<path d="M249.01 143.7L250.65 142.97" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M252.91 153.86L254.62 153.31" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M255.73 164.38L257.49 164.0" stroke="#a2b8ca" opacity="0.18"/>
+<path d="M257.43 175.13L259.22 174.94" stroke="#a2b8ca" opacity="0.18"/>
+<text x="154.00" y="189.00" font-size="26" font-weight="600" text-anchor="middle" fill="#f3f0e8" letter-spacing="0">941 kB</text>
+<text x="154.00" y="209.00" font-size="14" font-weight="400" text-anchor="middle" fill="#a2b8ca" letter-spacing="0">source</text>
+<circle cx="313.00" cy="109.50" r="4.60" fill="#8cd7cd" opacity="1.00"/>
+<text x="325.00" y="114.50" font-size="17" font-weight="400" text-anchor="start" fill="#f3f0e8" letter-spacing="0">CSS</text>
+<text x="523.00" y="114.50" font-size="17" font-weight="600" text-anchor="end" fill="#8cd7cd" letter-spacing="0">34.3%</text>
+<circle cx="313.00" cy="146.50" r="4.60" fill="#f4c48e" opacity="1.00"/>
+<text x="325.00" y="151.50" font-size="17" font-weight="400" text-anchor="start" fill="#f3f0e8" letter-spacing="0">HTML</text>
+<text x="523.00" y="151.50" font-size="17" font-weight="600" text-anchor="end" fill="#f4c48e" letter-spacing="0">19.4%</text>
+<circle cx="313.00" cy="183.50" r="4.60" fill="#9cbbf7" opacity="1.00"/>
+<text x="325.00" y="188.50" font-size="17" font-weight="400" text-anchor="start" fill="#f3f0e8" letter-spacing="0">JavaScript</text>
+<text x="523.00" y="188.50" font-size="17" font-weight="600" text-anchor="end" fill="#9cbbf7" letter-spacing="0">17.5%</text>
+<circle cx="313.00" cy="220.50" r="4.60" fill="#c9aceb" opacity="1.00"/>
+<text x="325.00" y="225.50" font-size="17" font-weight="400" text-anchor="start" fill="#f3f0e8" letter-spacing="0">SCSS</text>
+<text x="523.00" y="225.50" font-size="17" font-weight="600" text-anchor="end" fill="#c9aceb" letter-spacing="0">14.8%</text>
+<circle cx="573.00" cy="109.50" r="4.60" fill="#ed9989" opacity="1.00"/>
+<text x="585.00" y="114.50" font-size="17" font-weight="400" text-anchor="start" fill="#f3f0e8" letter-spacing="0">Less</text>
+<text x="783.00" y="114.50" font-size="17" font-weight="600" text-anchor="end" fill="#ed9989" letter-spacing="0">8.8%</text>
+<circle cx="573.00" cy="146.50" r="4.60" fill="#c8da8a" opacity="1.00"/>
+<text x="585.00" y="151.50" font-size="17" font-weight="400" text-anchor="start" fill="#f3f0e8" letter-spacing="0">Python</text>
+<text x="783.00" y="151.50" font-size="17" font-weight="600" text-anchor="end" fill="#c8da8a" letter-spacing="0">3.8%</text>
+<circle cx="573.00" cy="183.50" r="4.60" fill="#79c5ed" opacity="1.00"/>
+<text x="585.00" y="188.50" font-size="17" font-weight="400" text-anchor="start" fill="#f3f0e8" letter-spacing="0">Swift</text>
+<text x="783.00" y="188.50" font-size="17" font-weight="600" text-anchor="end" fill="#79c5ed" letter-spacing="0">1.4%</text>
+<path d="M312 252L793 252" stroke="#a2b8ca" opacity="0.18"/>
+<text x="313.00" y="283.00" font-size="16" font-weight="400" text-anchor="start" fill="#a2b8ca" letter-spacing="0">138 distinct files  /  8 repos with source</text>
 </g></svg>

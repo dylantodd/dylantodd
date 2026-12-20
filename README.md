@@ -1,59 +1,66 @@
 <!-- activity:begin -->
-![Sep 25 – Dec 17, 2026. 83 public commits across 35 repositories on 15 UTC days.](./assets/activity.svg)
+![Sep 27 – Dec 19, 2026. 18 public commits.](./assets/activity.svg)
 
-![Public source by unique file bytes. HTML 38.71%, CSS 26.00%, SCSS 19.04%, JavaScript 13.81%, Less 2.08%, Swift 0.18%, Python 0.10%, PHP 0.09%](./assets/languages.svg)
+![Public source. CSS 34.3%, HTML 19.4%, JavaScript 17.5%, SCSS 14.8%, Less 8.8%, Python 3.8%, Swift 1.4%.](./assets/languages.svg)
 
-<details>
-<summary>When I commit</summary>
-
-![Commits by weekday in Central time. Mon 8, Tue 8, Wed 29, Thu 25, Fri 1, Sat 0, Sun 12.](./assets/hours.svg)
-
-Each column covers two hours in Central time. Larger circles mean more commits.
-
-</details>
+![Commits by weekday in Central time. Mon 0, Tue 7, Wed 1, Thu 0, Fri 7, Sat 0, Sun 3.](./assets/hours.svg)
 
 <details>
-<summary>Languages and counting method</summary>
+<summary>Weekly activity</summary>
 
-As of 2026-12-18, 65 of 89 public repositories contained matching source files. I counted 825 distinct files across them.
-
-| Language | Bytes | Share |
-| --- | ---: | ---: |
-| HTML | 2,924,338 | 38.71% |
-| CSS | 1,964,209 | 26.00% |
-| SCSS | 1,438,667 | 19.04% |
-| JavaScript | 1,043,403 | 13.81% |
-| Less | 157,205 | 2.08% |
-| Swift | 13,497 | 0.18% |
-| Python | 7,318 | 0.10% |
-| PHP | 6,811 | 0.09% |
-| **Total** | **7,555,448** | **100%** |
-
-This covers the current default branches of public, non-fork repositories where GitHub indexes a commit of mine, including older work and organizations. It measures whole files, including collaborators’ code. Identical files count once. The script uses extensions and skips common dependencies, minified files and bundled audio.
-
-</details>
-
-<details>
-<summary>Week by week</summary>
-
-Sep 25 – Dec 17, 2026. 83 public commits across 35 repositories on 15 UTC days.
-
-| Week | Commits | Repos | Days |
+| Week starting | Public commits | Repos | Days |
 | --- | ---: | ---: | ---: |
-| Dec 11 to Dec 17 | 28 | 17 | 3 |
-| Dec 4 to Dec 10 | 0 | 0 | 0 |
-| Nov 27 to Dec 3 | 0 | 0 | 0 |
-| Nov 20 to Nov 26 | 0 | 0 | 0 |
-| Nov 13 to Nov 19 | 11 | 10 | 2 |
-| Nov 6 to Nov 12 | 30 | 17 | 4 |
-| Oct 30 to Nov 5 | 0 | 0 | 0 |
-| Oct 23 to Oct 29 | 7 | 4 | 2 |
-| Oct 16 to Oct 22 | 2 | 2 | 1 |
-| Oct 9 to Oct 15 | 2 | 2 | 1 |
-| Oct 2 to Oct 8 | 0 | 0 | 0 |
-| Sep 25 to Oct 1 | 3 | 2 | 2 |
+| Dec 13 | 12 | 6 | 4 |
+| Dec 6 | 0 | 0 | 0 |
+| Nov 29 | 0 | 0 | 0 |
+| Nov 22 | 0 | 0 | 0 |
+| Nov 15 | 0 | 0 | 0 |
+| Nov 8 | 1 | 1 | 1 |
+| Nov 1 | 0 | 0 | 0 |
+| Oct 25 | 5 | 2 | 2 |
+| Oct 18 | 0 | 0 | 0 |
+| Oct 11 | 0 | 0 | 0 |
+| Oct 4 | 0 | 0 | 0 |
+| Sep 27 | 0 | 0 | 0 |
 
-The curve shows weekly commits. Dates mark the start of each week in UTC. The count covers my public commits on default branches indexed by GitHub, including work in organizations. It excludes this profile repo and counts each commit once.
+I count my commits on default branches of public repositories over 84 complete UTC days. Each point shows a weekly total. The dots beneath it represent individual commits, sampled proportionally above 300 per week.
+
+</details>
+
+<details>
+<summary>Languages and file counts</summary>
+
+Public work includes 138 distinct source files in 8 of 13 repos.
+
+| Language | Public bytes | Share |
+| --- | ---: | ---: |
+| CSS | 323,277 | 34.34% |
+| HTML | 182,673 | 19.40% |
+| JavaScript | 164,986 | 17.53% |
+| SCSS | 138,886 | 14.75% |
+| Less | 82,626 | 8.78% |
+| Python | 35,430 | 3.76% |
+| Swift | 13,497 | 1.43% |
+| **Total** | 941,375 | 100.00% |
+
+The language mix covers the latest default branches of non-fork repos I've contributed to, including older projects. Identical files count once per visibility group. I include static sites under `dist/` and skip common third-party and minified files. These percentages include collaborators' code and templates.
+
+</details>
+
+<details>
+<summary>Commit times by weekday</summary>
+
+| Day | 00 | 02 | 04 | 06 | 08 | 10 | 12 | 14 | 16 | 18 | 20 | 22 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mon | · | · | · | · | · | · | · | · | · | · | · | · |
+| Tue | · | · | · | · | · | · | · | 6 | 1 | · | · | · |
+| Wed | · | · | 1 | · | · | · | · | · | · | · | · | · |
+| Thu | · | · | · | · | · | · | · | · | · | · | · | · |
+| Fri | · | · | · | · | · | · | 1 | 1 | 2 | · | 3 | · |
+| Sat | · | · | · | · | · | · | · | · | · | · | · | · |
+| Sun | · | · | · | · | · | · | 1 | 1 | 1 | · | · | · |
+
+Each column starts a two-hour block in U.S. Central time. Circle area represents commit count. The largest blocks appear in amber.
 
 </details>
 <!-- activity:end -->
