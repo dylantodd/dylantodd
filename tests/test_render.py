@@ -13,7 +13,8 @@ import render
 
 class Charts(unittest.TestCase):
     def setUp(self):
-        self.data=json.loads((ROOT/'snapshot.json').read_text())
+        saved=json.loads((ROOT/'snapshot.json').read_text(encoding='utf8'))
+        self.data=saved.get('public',saved)
         self.directory=TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.path=Path(self.directory.name)
@@ -28,7 +29,7 @@ class Charts(unittest.TestCase):
         one=[(self.path/k).read_bytes() for k in files]
         render.build(self.data,self.path)
         self.assertEqual(one,[(self.path/k).read_bytes() for k in files])
-        txt=self.md.read_text()
+        txt=self.md.read_text(encoding='utf8')
         self.assertTrue(txt.startswith('Keep my opening.'))
         self.assertTrue(txt.endswith('Keep my closing.\n'))
         self.assertEqual(txt.count('<details>'),3)
@@ -38,7 +39,7 @@ class Charts(unittest.TestCase):
         self.data.update(weeks=[dict(commits=0,repos=0,days=0)]*12,
                          hours=[[0]*24 for _ in range(7)],repos=0)
         render.build(self.data,self.path)
-        self.assertIn('0 public commits',self.md.read_text())
+        self.assertIn('0 public commits',self.md.read_text(encoding='utf8'))
 
     def test_totals(self):
         original=self.md.read_bytes()
@@ -51,4 +52,4 @@ class Charts(unittest.TestCase):
         self.md.write_text('Personal text')
         with self.assertRaises(ValueError):
             render.build(self.data,self.path)
-        self.assertEqual(self.md.read_text(),'Personal text')
+        self.assertEqual(self.md.read_text(encoding='utf8'),'Personal text')

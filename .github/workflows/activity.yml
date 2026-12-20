@@ -1,35 +1,63 @@
-name: Refresh public activity
+name: Refresh profile charts
 
 on:
   # Friday, 08:17 UTC. Use Thursday as the last complete UTC day.
   schedule:
     - cron: "17 8 * * 5"
   workflow_dispatch:
-  public:
+  pull_request:
   push:
     paths:
       - '.github/workflows/activity.yml'
       - 'scripts/**'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: weekly-public-activity
+  group: profile-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  refresh:
-    if: github.event.repository.private == false && github.repository == 'dylantodd/dylantodd' && github.ref_name == github.event.repository.default_branch
+  verify:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check the charts offline
+        run: |
+          python3 -B -m unittest discover -s tests
+          python3 -B scripts/render.py
+          git diff --exit-code --stat -- README.md snapshot.json assets
+  refresh:
+    permissions:
+      contents: write
+    if: github.event_name != 'pull_request' && github.event.repository.private == false && github.repository == 'dylantodd/dylantodd' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Test the collector and charts offline
         run: python3 -B -m unittest discover -s tests
-      - name: Update activity and public source mix
+      - name: Refresh public data and any configured private totals
         env:
           PROFILE_API_TOKEN: ${{ github.token }}
+          # Optional. Use one read-only, fine-grained secret per approved owner.
+          READ_01: ${{ secrets.PROFILE_READ_01 }}
+          READ_02: ${{ secrets.PROFILE_READ_02 }}
+          READ_03: ${{ secrets.PROFILE_READ_03 }}
+          READ_04: ${{ secrets.PROFILE_READ_04 }}
+          READ_05: ${{ secrets.PROFILE_READ_05 }}
+          READ_06: ${{ secrets.PROFILE_READ_06 }}
+          READ_07: ${{ secrets.PROFILE_READ_07 }}
+          READ_08: ${{ secrets.PROFILE_READ_08 }}
+          READ_09: ${{ secrets.PROFILE_READ_09 }}
+          READ_10: ${{ secrets.PROFILE_READ_10 }}
+          READ_11: ${{ secrets.PROFILE_READ_11 }}
+          READ_12: ${{ secrets.PROFILE_READ_12 }}
         run: python3 -B scripts/render.py --refresh
       - name: Save changed figures to this repository
         run: |
@@ -37,5 +65,5 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh public activity'
+          git commit -m 'Refresh profile charts'
           git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

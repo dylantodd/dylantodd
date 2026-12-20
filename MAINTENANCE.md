@@ -1,31 +1,50 @@
 # Profile charts
 
-## Install
+The profile renders three local SVGs. The weekly line counts commits, the rings compare source file sizes by language, and the weekday grid shows when I commit in Central time. GitHub only needs the checked-in Markdown and images to display them.
 
-Use the root of the public repository `dylantodd/dylantodd`. It stands on its own. No Pages deployment or domain is involved.
+## Update from a computer
 
-1. Review the charts and decide which of your other repositories will stay public. Source visibility can change the totals considerably.
-2. If you want to keep the supplied aggregate counts out of Git history altogether, run `python3 -B scripts/start_clean.py` in a new, uncommitted extraction before copying it to your repository. The script clears the snapshot, removes the current charts and leaves a brief heading until the first successful refresh. Skip this step to keep the ready-to-display charts.
-3. Copy the contents, including the hidden `.github` directory, and push to the default branch. Keep any custom README content outside the two activity comments. A push that adds or changes the workflow or Python scripts starts a refresh on a public repo. Omit the workflow for a static profile.
-4. Check **Actions → Refresh public activity**. Use **Run workflow** on the default branch any time you need fresh public data. The regular schedule is Friday at 08:17 UTC. The workflow also listens for this repository going public. Changing personal profile settings or another repository's visibility does not start a run.
+Use Python 3.11 or newer. No Python packages are required. The combined refresh also uses the [GitHub CLI](https://cli.github.com/). Run these commands at the root of a trusted checkout of `dylantodd/dylantodd`.
 
-The workflow needs Actions enabled and permission to write repository contents. It uses the built-in GitHub token for API rate limits and the commit. No personal credentials are required. It writes only the README, the three SVGs and the aggregate JSON. A branch rule can block automated pushes. Keep your protections in place and publish locally if needed. The refresh does not automatically retry a blocked push.
+| Command | Result |
+| --- | --- |
+| `python -B scripts/render.py` | Rebuild the README and SVGs from the saved totals, offline. |
+| `python -B scripts/render.py --all` | Read public and private projects available to the current GitHub CLI account. |
+| `python -B scripts/render.py --public` | Explicitly return to public-only charts, replacing any paired totals in the working tree. |
+| `python -B scripts/render.py --refresh` | Run the weekly refresh logic. It preserves a paired snapshot when private readers are absent. |
+| `python -B -m unittest discover -s tests -v` | Exercise the collectors, privacy checks and renderers offline. |
 
-## Metrics and visibility
+Use `py -3` on Windows or `python3` on macOS and Linux if needed. Before the first combined run, check `gh auth status --hostname github.com`. Sign in with `gh auth login --hostname github.com --web` if necessary. If a second account is active, use `gh auth switch --hostname github.com --user dylantodd`. The collector refuses a different login.
 
-- **Public activity** covers 84 complete UTC days ending yesterday. It counts distinct commit IDs from public default branches indexed by GitHub for the author account, including organizations. The profile repo is excluded. Dates and active days use the commit timestamp in UTC.
-- **When I commit** groups those timestamps into two-hour blocks in America/Chicago, with daylight saving changes. Circle area tracks the count. This does not estimate hours worked.
-- **Source mix** starts with the entire indexed public commit history, including the current UTC day. For every non-fork repository it finds, it checks public visibility and reads the current default branch's Git tree. Older and archived repositories may count. Only names, sizes and identifiers of files are needed during the scan. It does not fetch the source text. Repositories without matching files contribute zero bytes.
-- Each identical source file is counted once across the set, using its Git object ID. The extension list in `scripts/sources.py` excludes common third-party, build, minified and audio assets. Whole files can include collaborators' work and template code. This is a custom inventory, so GitHub Linguist percentages can differ. See the table for all languages hidden under Other.
-- A new run starts from scratch. Once GitHub has updated its public index, a newly private repository drops out of both calculations. An old aggregate may remain in earlier commits or caches. The profile repo never needs access to any private project. No file paths, individual commit IDs, repository lists or messages are written to the figures or the snapshot.
-- The native contribution calendar is separate. It can show anonymous private counts according to account settings. It uses different rules.
+The local script issues GET requests through the CLI. It never commits or pushes. After collection, check the number of public and private repos and inspect the images. Review `git diff -- README.md snapshot.json` before publishing. The CLI must have access to the target organizations. A missing organization, unapproved third-party app or incomplete SSO authorization can reduce coverage without an API error. If there is no visible private work, the existing figures stay in place. If the private repo count falls, the local command asks before replacing the saved totals.
 
-## Development
+**Private totals become public when committed.** This includes aggregate counts for each week, the 7 × 24 hour histogram for each visibility group and language byte totals. Small groups can reveal work patterns. Raw API responses can contain names, messages and file paths. They are processed in memory. The saved snapshot contains no repository or organization names, paths, commit IDs, exact timestamps, email addresses or credentials. Removing a number later does not remove it from earlier commits. Keep personal text outside the two activity comments in README.md.
 
-Python 3.11 or newer with system time zones is sufficient. No package installation is needed on the Ubuntu runner.
+## Weekly GitHub Actions refresh
 
-- `python3 -B -m unittest discover -s tests -v` checks offline collection, totals, visibility changes and rendering.
-- `python3 -B scripts/render.py` rebuilds from the current snapshot.
-- `python3 -B scripts/render.py --refresh` performs a live inventory. For larger portfolios use the supplied workflow. The anonymous API quota is typically insufficient. For an authenticated local read, the collector accepts an existing GitHub token in the environment variable `PROFILE_API_TOKEN`. Keep credentials out of files and commits.
+The normal public workflow runs on Fridays at 08:17 UTC. It also runs manually under **Actions → Refresh profile charts → Run workflow**, and after script or workflow changes on the default branch. It reads public GitHub data using the built-in token. No private repository credentials are needed for this mode. A pull request runs offline tests and a deterministic rebuild with read-only permissions. Only the default-branch refresh can push the five generated files. Existing protections may block the bot push. If so, use local updates through a pull request.
 
-A search timeout, changed repository identity, truncated tree, access failure or API limit stops publication. The previous commit remains intact. Retry after GitHub has indexed changes. If the repository list grows substantially, revisit the request budget. Each candidate normally costs a metadata lookup and a tree lookup.
+**Local comparison is the simplest setup.** After you commit the first paired result, future public-only runs leave it untouched. To keep both sides current, repeat the local command periodically or opt in to scheduled private reads below. The two sides always use the same date window.
+
+<details>
+<summary>Optional weekly private access for selected owners</summary>
+
+1. Decide which private repos may contribute. Review who can change this repository's workflows and scripts. A person with write access may be able to use repository secrets. Keep using local collection if you prefer to keep private read access off this repo.
+2. For each resource owner with eligible private work, create a separate [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new). Select only the repositories intended for the comparison. Use read-only **Contents** and the automatically included read-only **Metadata** permission. Allow organization approval where required. A Contents reader can also read files, even though this script requests only metadata, commits and file trees.
+3. In **Settings → Secrets and variables → Actions**, store each approved value as a separate **repository secret** named `PROFILE_READ_01`, `PROFILE_READ_02` and so on up to `PROFILE_READ_12`. Use one reader per owner, with no overlapping private repos. Never put a token in a file or a workflow input. The workflow rejects classic tokens. Choose limited expiration dates and renew when needed.
+4. Trigger the default-branch workflow manually. Verify the resulting totals before relying on the schedule. If a reader sees no private repos, a request fails, the inventory changes mid-run or the private project count falls, the job stops before its commit. A first run cannot know whether you have omitted an owner. Review the totals against your own inventory.
+5. To return to local updates, remove the optional readers. To switch back to public charts, also run `python -B scripts/render.py --public` and commit the five updated files. The local public-only command uses the anonymous REST quota by default. If your public portfolio grows beyond it, use a temporary public-only read token in `PROFILE_API_TOKEN` for the local process.
+
+</details>
+
+## What counts
+
+- **Activity.** Twelve seven-day periods ending yesterday in UTC. The date under a point is the start of its week. Authored commits on default branches include the author's own profile changes. Bot refreshes have a different author. A mirrored commit counts once across the combined graph, with public taking precedence. A date active on both sides counts once in the headline.
+- **Time.** Weekly totals use the UTC committer timestamp. The dot map converts those timestamps to America/Chicago, including daylight saving time. Each dot covers a two-hour block. The Windows fallback applies modern U.S. time rules when IANA data is unavailable. Commit times cannot measure hours worked.
+- **Coverage.** The local comparison lists accessible personal, organization and collaborator repos, excluding forks and internal visibility. A default branch must include a commit attributed to this account. The scheduled public side uses GitHub's public commit index and skips forks for the file inventory. Indexing delay and public contributions outside the account's affiliations can make those totals differ from a local run. Current visibility determines the group, even for older commits. Older work on an archived default branch can contribute to the language inventory.
+- **Languages.** Source bytes are a current inventory, separate from the activity window. Each file is classified by extension. Matching Git blobs count once per group. A file shared across public and private projects may appear in both rings. Tracked `dist/` content is eligible when the repo has `dist/index.html`. Nested builds, known vendors, minified files, audio folders and common dependency directories are ignored. Whole files may include third-party templates and other authors' work. Language percentages do not measure skill or authorship. The two rings share the same keys and colors. Extra languages are grouped under Other and listed separately in the table.
+- **Data quality.** The hour and week totals must agree. Missing access, interrupted requests, invalid fields and truncated trees raise errors. The public collector splits date ranges if a search exceeds GitHub's 1,000-result limit.
+
+## References
+
+[Commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits) · [Repositories](https://docs.github.com/en/rest/repos/repos#list-repositories-for-the-authenticated-user) · [Commits](https://docs.github.com/en/rest/commits/commits#list-commits) · [File trees](https://docs.github.com/en/rest/git/trees#get-a-tree) · [GitHub CLI](https://cli.github.com/manual/gh_api) · [Token permissions](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)

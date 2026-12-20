@@ -23,7 +23,7 @@ def prepare(root=ROOT):
     readme.write_text(old.split(START)[0]+START+'\nPublic GitHub activity and languages\n'+STOP+old.split(STOP)[1],encoding='utf-8')
     for chart in ['hours','languages','activity']:
         (root/'assets'/(chart+'.svg')).unlink(missing_ok=True)
-    print('Ready for first commit. Use the included workflow to generate fresh charts.')
+    print('Ready for first commit. Run scripts/render.py --all or scripts/render.py --public before opening a pull request.')
 
 
 if __name__ == '__main__':

@@ -7,18 +7,20 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from sources import summarize
 
 USER = "dylantodd"
-PROFILE = f"{USER}/{USER}"
-LOCAL = ZoneInfo("America/Chicago")
+try:
+    LOCAL = ZoneInfo("America/Chicago")
+except ZoneInfoNotFoundError:
+    LOCAL = None
 DAY = timedelta(days=1)
 
 
 def _page(start, end, page):
     params = urlencode({
-        "q": f"author:{USER} is:public -repo:{PROFILE} committer-date:{start}..{end}",
+        "q": f"author:{USER} is:public committer-date:{start}..{end}",
         "sort": "committer-date", "order": "asc", "per_page": 100, "page": page,
     })
     return _get("search/commits?" + params, search=True)
@@ -78,7 +80,7 @@ def _scan(start, end, records, names=None):
                 sha = row["sha"].lower()
                 stamp = datetime.fromisoformat(row["commit"]["committer"]["date"].replace("Z", "+00:00"))
                 valid = (repo["private"] is False and repo.get("visibility", "public") == "public"
-                         and type(repo_id) is int and repo_id > 0 and name != PROFILE and "/" in name
+                         and type(repo_id) is int and repo_id > 0 and "/" in name
                          and row["author"]["login"].lower() == USER and re.fullmatch(r"[a-f0-9]{40}", sha)
                          and stamp.tzinfo is not None)
             except (AttributeError, KeyError, TypeError, ValueError):
@@ -130,6 +132,25 @@ def collect(end: date, *, inventory=False) -> dict:
         _scan(date(1970,1,1), end + DAY, records, names)
     else:
         _scan(start, end, records)
+    return summarize_activity(end, records, list(_trees(names)) if inventory else None)
+
+
+def central(stamp):
+    """Use IANA tzdata when available. On stock Windows use US rules since 2007."""
+    if LOCAL is not None:
+        return stamp.astimezone(LOCAL)
+    y = stamp.year
+    if y < 2007:
+        raise ValueError("Historical dates require the tzdata package.")
+    spring = datetime(y, 3, 8, 8, tzinfo=timezone.utc)
+    autumn = datetime(y, 11, 1, 7, tzinfo=timezone.utc)
+    spring += DAY * ((6 - spring.weekday()) % 7)
+    autumn += DAY * ((6 - autumn.weekday()) % 7)
+    return stamp.astimezone(timezone(timedelta(hours=-5 if spring <= stamp < autumn else -6)))
+
+
+def summarize_activity(end, records, trees=None):
+    start = end - 83 * DAY
     hours = [[0] * 24 for _ in range(7)]
     days = [set() for _ in range(12)]
     repos = [set() for _ in range(12)]
@@ -141,14 +162,14 @@ def collect(end: date, *, inventory=False) -> dict:
         commits[week] += 1
         days[week].add(stamp.date())
         repos[week].update(ids)
-        local = stamp.astimezone(LOCAL)
+        local = central(stamp)
         hours[local.weekday()][local.hour] += 1
     weeks = [{"commits": n, "days": len(d), "repos": len(r)}
              for n, d, r in zip(commits, days, repos)]
     result = {"end": end.isoformat(), "weeks": weeks,
             "repos": len(set().union(*repos)), "hours": hours}
 
-    if inventory:
-        result["source"] = summarize(_trees(names))
+    if trees is not None:
+        result["source"] = summarize(trees)
         result["source"]["as_of"] = (end + DAY).isoformat()
     return result

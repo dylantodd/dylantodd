@@ -1,4 +1,4 @@
-"""Language mix by unique file bytes, using only public Git tree metadata."""
+"""Language mix by unique file bytes, using only Git tree metadata."""
 from collections import Counter
 import re
 from pathlib import PurePosixPath
@@ -24,8 +24,10 @@ IGNORE = set('vendor vendors node_modules third_party third-party pods bower_com
 VENDOR = re.compile(r'^(?:jquery|bootstrap|paper-kit|plugins|svginject|nivo-lightbox|html5shiv|matchmedia|smoothscroll|modernizr|popper|swiper|fontawesome)(?:[._-]|$)')
 
 
-def language(path):
+def language(path, static=False):
     path = PurePosixPath(path.lower())
+    if static and path.parts[:1] == ("dist",):
+        path = PurePosixPath(*path.parts[1:])
     if IGNORE.intersection(path.parts[:-1]) or any(folder.endswith('.framework') for folder in path.parts[:-1]):
         return None
     if any(part in path.name for part in ('.min.', '.bundle.', '.generated.')) or VENDOR.match(path.name):
@@ -40,12 +42,14 @@ def summarize(trees):
     for tree in trees:
         scanned += 1
         matched = False
+        tree = list(tree)
+        static = any(path.lower() == "dist/index.html" for path, _, _ in tree)
         for path,size,sha in tree:
-            tag = language(path)
+            tag = language(path, static=static)
             if not tag or size == 0:
                 continue
             if type(size) is not int or size < 1 or not re.fullmatch(r'[0-9a-f]{40}', sha):
-                raise ValueError('Unusable public file metadata.')
+                raise ValueError('Unusable file metadata.')
             matched = True
             # Stable tie-break if the very same bytes appear under two extensions.
             if sha in blobs and size != blobs[sha][1]:

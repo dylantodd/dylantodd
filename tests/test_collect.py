@@ -48,7 +48,7 @@ class Collection(unittest.TestCase):
         request = self.transport.call_args.args[0]
         query = parse_qs(urlsplit(request.full_url).query)["q"][0]
         self.assertIn("committer-date:2026-09-25..2026-12-17", query)
-        self.assertIn(f"-repo:{api.PROFILE}", query)
+        self.assertIn(f"author:{api.USER}", query)
         self.assertIn("is:public", query)
         self.assertFalse(request.has_header("Authorization"))
         self.assertEqual(out["weeks"][0], {"commits": 2, "days": 2, "repos": 2})
@@ -84,7 +84,7 @@ class Collection(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.read(page(rows))
         for overrides in [{"private": True}, {"visibility": "internal"}, {"id": None},
-                          {"full_name": api.PROFILE}]:
+                          {"full_name": "broken"}]:
             row = result(1)
             row["repository"].update(overrides)
             with self.assertRaises(ValueError):
