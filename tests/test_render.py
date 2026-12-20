@@ -1,55 +1,115 @@
-"""Offline tests. No GitHub access required."""
+"""Offline build, motion, privacy and refresh tests."""
+from datetime import date
 from pathlib import Path
-from tempfile import TemporaryDirectory
 import json
 import shutil
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
+from xml.etree import ElementTree
 
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'scripts'))
-import render
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import render as r
+
+END = date(2026,12,19)
 
 
-class Charts(unittest.TestCase):
+def saved():
+    return dict(end=END.isoformat(), daily=[1,0,2,0,0,0,3]*52)
+
+
+def group(public=True):
+    counts={'HTML':810,'JavaScript':100,'Python':90} if public else {'Python':430,'Go':22,'TypeScript':370}
+    return dict(scanned=4,with_code=4,files=10,bytes=counts,as_of='2026-12-20')
+
+
+class TestRender(unittest.TestCase):
     def setUp(self):
-        saved=json.loads((ROOT/'snapshot.json').read_text(encoding='utf8'))
-        self.data=saved.get('public',saved)
-        self.directory=TemporaryDirectory()
-        self.addCleanup(self.directory.cleanup)
-        self.path=Path(self.directory.name)
-        (self.path/'assets').mkdir()
-        shutil.copy(ROOT/'assets/stamp.png',self.path/'assets')
-        self.md=self.path/'README.md'
-        self.md.write_text("Keep my opening.\n"+render.START+"\n"+render.STOP+"\nKeep my closing.\n")
+        folder=tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root=Path(folder.name)
+        self.assets=self.root/'assets'
+        self.assets.mkdir()
+        shutil.copyfile(r.ROOT/'assets/stamp.png',self.assets/'stamp.png')
+        self.md=self.root/'README.md'
+        self.md.write_text('Intro\n'+r.START+'old'+r.STOP+'\nEnd\n', encoding="utf-8")
 
-    def test_reproducible(self):
-        render.build(self.data,self.path)
-        files=['README.md','assets/activity.svg','assets/hours.svg','assets/languages.svg','snapshot.json']
-        one=[(self.path/k).read_bytes() for k in files]
-        render.build(self.data,self.path)
-        self.assertEqual(one,[(self.path/k).read_bytes() for k in files])
-        txt=self.md.read_text(encoding='utf8')
-        self.assertTrue(txt.startswith('Keep my opening.'))
-        self.assertTrue(txt.endswith('Keep my closing.\n'))
-        self.assertEqual(txt.count('<details>'),3)
-        self.assertNotIn('https://',txt)
+    def test_rebuild(self):
+        data=saved()
+        r.build(data,self.root)
+        result=self.md.read_text(encoding="utf-8")
+        self.assertTrue(result.startswith('Intro\n'))
+        self.assertTrue(result.endswith('\nEnd\n'))
+        self.assertIn('72 public and private GitHub contributions over 36 active days',result)
+        self.assertIn('312 contributions in 52 weeks',result)
+        self.assertNotIn('hour',result.lower())
+        self.assertNotIn('<details',result)
+        self.assertNotIn('|',result)
+        self.assertEqual(result.count('!['),2)
+        for f in ['activity','year']:
+            svg=(self.assets/(f+'.svg')).read_text(encoding="utf-8")
+            ElementTree.fromstring(svg)
+            self.assertIn('prefers-reduced-motion: no-preference',svg)
+            self.assertIn('@keyframes',svg)
+            for bad in ('<script','foreignObject','hour','NaN','href="https:'):
+                self.assertNotIn(bad,svg)
+        before={f:f.read_bytes() for f in self.root.rglob('*') if f.is_file()}
+        r.build(data,self.root)
+        self.assertTrue(all(f.read_bytes()==v for f,v in before.items()))
 
-    def test_empty(self):
-        self.data.update(weeks=[dict(commits=0,repos=0,days=0)]*12,
-                         hours=[[0]*24 for _ in range(7)],repos=0)
-        render.build(self.data,self.path)
-        self.assertIn('0 public commits',self.md.read_text(encoding='utf8'))
+    def test_overlay_cleanup(self):
+        for name in ('hours.svg','languages.svg'):
+            (self.assets/name).write_text('old', encoding="utf-8")
+        r.build(saved(),self.root)
+        for name in ('hours.svg','languages.svg'):
+            self.assertFalse((self.assets/name).exists())
 
-    def test_totals(self):
-        original=self.md.read_bytes()
-        self.data['hours'][0][0]+=1
-        with self.assertRaises(ValueError):
-            render.build(self.data,self.path)
-        self.assertEqual(self.md.read_bytes(),original)
+    def test_reject_extras(self):
+        sample=saved()
+        for update in [dict(daily=[]),dict(daily=[1]*363+[False]),dict(daily=[-1]*364),
+                       dict(hours=[]),dict(repository='example'),dict(languages={'public':group()}),
+                       dict(languages={'public':group(),'private':dict(group(),as_of='2021-12-12')})]:
+            with self.assertRaises(ValueError):
+                r.build({**sample,**update},self.root)
+        self.assertFalse((self.root/'snapshot.json').exists())
 
-    def test_missing_marker(self):
-        self.md.write_text('Personal text')
-        with self.assertRaises(ValueError):
-            render.build(self.data,self.path)
-        self.assertEqual(self.md.read_text(encoding='utf8'),'Personal text')
+    def test_zero_and_large(self):
+        for n in [0,1,3400]:
+            r.build(dict(saved(),daily=[n]*364),self.root)
+            svg=(self.assets/'activity.svg').read_text(encoding="utf-8")
+            self.assertNotIn('nan',svg.lower())
+            if n==3400: self.assertIn('≈',svg)
+
+    def test_pair(self):
+        groups={'public':group(),'private':group(False)}
+        sample=dict(saved(),languages=groups)
+        r.build(sample,self.root)
+        self.assertIn('Public source',self.md.read_text(encoding="utf-8"))
+        self.assertIn('Private source',self.md.read_text(encoding="utf-8"))
+        self.assertIn('TypeScript',(self.assets/'languages.svg').read_text(encoding="utf-8"))
+        self.assertEqual(self.md.read_text(encoding="utf-8").count('!['),3)
+        self.assertEqual(json.loads((self.root/'snapshot.json').read_text(encoding="utf-8")),sample)
+
+    def test_refresh_preserves_language_scan(self):
+        sample=dict(saved(),languages={'public':group(),'private':group(False)})
+        counts=sample['daily'][1:]+[10]
+        with patch.object(r,'collect',return_value=counts):
+            fresh=r.refresh(sample,END+r.DAY)
+        self.assertEqual(fresh['languages'],sample['languages'])
+        self.assertEqual(fresh['daily'],counts)
+        self.assertEqual(fresh['end'],'2026-12-20')
+
+    def test_detects_large_loss(self):
+        with patch.object(r,'collect',return_value=[0]*364):
+            with self.assertRaises(RuntimeError):
+                r.refresh(saved(),END+r.DAY)
+            self.assertEqual(r.refresh(saved(),END+r.DAY,accept_drop=True)['daily'],[0]*364)
+
+    def test_bad_response_cannot_replace_data(self):
+        r.build(saved(),self.root)
+        previous=self.md.read_text(encoding="utf-8")
+        with patch.object(r,'collect',return_value=[5]*363):
+            with self.assertRaises(ValueError):
+                r.build(r.refresh(saved(),END+r.DAY),self.root)
+        self.assertEqual(self.md.read_text(encoding="utf-8"),previous)
