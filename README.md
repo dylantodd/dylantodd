@@ -3,5 +3,5 @@
 
 ![Dec 22, 2025 – Dec 20, 2026. 238 contributions in 52 weeks, clockwise from the top. 90 in the first 40 weeks and 148 in the last 12.](./assets/year.svg)
 
-![Public source by bytes. CSS 32.1%, HTML 21.1%, JavaScript 18.0%, SCSS 13.6%, Less 8.1%, Python 6.0%, Swift 1.3%. Private source by bytes. HTML 51.6%, CSS 22.4%, JavaScript 15.3%, SCSS 9.4%, Python 1.1%, TypeScript 0.2%, PHP 0.1%.](./assets/languages.svg)
+![Public source by bytes. CSS 28.6%, JavaScript 20.6%, HTML 19.1%, SCSS 11.3%, Python 11.2%, Less 6.7%, R 1.4%, Swift 1.1%. Private source by bytes. HTML 51.0%, CSS 22.2%, JavaScript 15.1%, SCSS 9.3%, Python 2.0%, TypeScript 0.2%, PHP 0.1%.](./assets/languages.svg)
 <!-- activity:end -->
