@@ -1,5 +1,6 @@
 """Standalone SVG charts. All facts stay visible with animation disabled."""
-from datetime import timedelta
+from datetime import date, timedelta
+from atlas import OWNERS, description
 from html import escape
 from math import pi, sin, cos
 from random import Random
@@ -45,9 +46,9 @@ def frame(title,desc,h,caption,right,stamp=None):
 <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
 <rect x=".5" y=".5" width="899" height="{h-1}" rx="18" fill="url(#sky)" stroke="#233749"/>"""]
     if stamp:
-        parts.append(f'<image x="29" y="14" width="40" height="40" xlink:href="data:image/png;base64,{stamp}"/>')
-    parts.extend([text(85 if stamp else 36,41,caption,17,ICE,weight=700,track=2.1),
-                  text(864,41,right,17,DIM,'end'),line(36,66,864,66,a=.22)])
+        parts.append(f'<image x="24" y="8" width="33" height="33" xlink:href="data:image/png;base64,{stamp}"/>')
+    parts.extend([text(70 if stamp else 28,32,caption,17,ICE,weight=700,track=1.8),
+                  text(872,32,right,17,DIM,'end'),line(28,49,872,49,a=.22)])
     return parts
 
 
@@ -94,23 +95,24 @@ def weekly(daily,end,stamp):
     unit=max(1,(peak+119)//120)
     span=timespan(start,end)
     brief='Weekly GitHub contributions in order. '+', '.join(map(str,values))+'.'
-    svg=frame('GitHub contributions, '+span,brief,390,'WEEKLY ACTIVITY',span,stamp)
+    svg=frame('GitHub contributions, '+span,brief,252,'WEEKLY ACTIVITY',span,stamp)
     add=svg.append
     rng=Random(11)
     for _ in range(138):
-        add(dot(rng.uniform(24,875),rng.uniform(162,319),rng.uniform(.28,1.02),ICE,rng.uniform(.06,.3)))
+        add(dot(rng.uniform(24,875),rng.uniform(111,208),rng.uniform(.28,1.02),ICE,rng.uniform(.06,.3)))
     total=sum(values)
-    size=59 if total<10000 else 44 if total<1000000 else 34
-    add(text(35,139,f'{total:,}',size,INK,weight=700,track=-2))
-    add(text(41+len(f'{total:,}')*size*.565,138,'contributions' if total!=1 else 'contribution',26,INK))
+    size=34 if total<100000 else 26
+    add(text(29,89,f'{total:,}',size,INK,weight=700,track=-1))
+    add(text(39+len(f'{total:,}')*size*.56,88,'contributions' if total!=1 else 'contribution',21,INK))
     active=sum(v>0 for v in counts)
-    add(text(859,116,f"Public + private   /   {active} active {'day' if active==1 else 'days'}",20,INK,'end',600))
-    detail='One dot per contribution' if unit==1 else f'One dot ≈ {unit} contributions'
-    add(text(859,144,detail,16,DIM,'end'))
-    base=316
-    xy=[(64+i*70,base-n/max(peak,1)*127) for i,n in enumerate(values)]
+    add(text(464,86,f"Public + private   /   {active} active {'day' if active==1 else 'days'}",17,INK,'middle',500))
+    detail='One dot per contribution' if unit==1 else f'One dot ≈ {unit:,} contributions'
+    add(text(872,86,detail,16,DIM,'end'))
+    base=208
+    height=85
+    xy=[(64+i*70,base-n/max(peak,1)*height) for i,n in enumerate(values)]
     for x,y in xy:
-        add(line(x,177,x,330,a=.105))
+        add(line(x,110,x,217,a=.11))
     add(line(35,base,864,base,a=.24))
     # The value at each week is exact, with smooth monotone interpolation between weeks.
     def points(warp=0, steps=14):
@@ -143,7 +145,7 @@ def weekly(daily,end,stamp):
         if m:
             for spacing in (7.1,6.1,5.3,4.7,4.1,3.5,3,2.5,2,1.5):
                 grid=[]
-                for row in range(1,1+int(127/spacing)):
+                for row in range(1,1+int(height/spacing)):
                     b=base-row*spacing*.92
                     for j in range(-int(26/spacing)-1,int(26/spacing)+2):
                         dx=spacing*(j+.5*(row%2))
@@ -158,12 +160,12 @@ def weekly(daily,end,stamp):
             else:
                 # Use the baseline gutter where the curve is too low to fit a dot.
                 for j in range(m):
-                    add(dot(x+(j-(m-1)/2)*min(6,48/m),base+12,min(2.15,18/m),color,.94))
+                    add(dot(x+(j-(m-1)/2)*min(6,48/m),base+10,min(2.15,18/m),color,.94))
             add(dot(x,y,27 if best else 14,'url(#glow)' if best else 'url(#aqua)'))
         add(dot(x,y,6.1 if best else 4.2 if n else 3.5,color if n else DIM))
         add(dot(x,y,2.6 if best else 2.1,SKY if not best else INK))
-        if n: add(text(x,y-15,f'{n:,}',19 if n<1000 else 14,color if best else INK,'middle',600))
-        add(text(x,359,day(start+timedelta(days=i*7)),15.5,color if best else DIM,'middle',600 if best else 400))
+        if n: add(text(x,y-15,f'{n:,}',18 if n<1000 else 14 if n<100000 else 12,color if best else INK,'middle',600))
+        add(text(x,238,day(start+timedelta(days=i*7)),15.5,color if best else DIM,'middle',600 if best else 400))
     sweep(svg,'trace',points(steps=15))
     return close(svg)
 
@@ -175,9 +177,11 @@ def year(daily,end):
     recent=sum(series[-12:])
     pct=('100%' if recent==total else '>99%' if recent/total>=.995 else '<1%' if 0<recent/total<.005 else f'{recent/total:.0%}') if total else '0%'
     brief=f'One spoke per week, clockwise from the top. {total} contributions in 52 weeks. {recent} in the last 12 weeks and {total-recent} in the preceding 40.'
-    svg=frame('52 weeks of GitHub activity',brief,394,'52 WEEKS',timespan(start,end))
+    svg=frame('52 weeks of GitHub activity',brief,268,'52 WEEKS',timespan(start,end))
     add=svg.append
-    x,y=187,228
+    # Keep the dial and the cumulative trace aligned under one date range.
+    x,y=0,0
+    add('<g transform="translate(194,158) scale(.68)">')
     # One spoke per week, starting just clockwise of 12 o'clock. The inset dots show active days.
     def polar(i,r):
         a=(i+.5)*pi/26
@@ -197,29 +201,31 @@ def year(daily,end):
             v=daily[7*i+j]
             if v: add(dot(*polar(i,57+1.65*j),.78,color))
     dial(svg,x,y)
-    add(text(x,y+3,f'{total:,}',43 if total<10000 else 28,INK,'middle',700,-1))
-    add(text(x,y+25,'contributions',15,DIM,'middle'))
-    add(line(361,99,361,359,a=.18))
-    add(text(398,114,'CUMULATIVE CONTRIBUTIONS',15,DIM,weight=600,track=1.9))
-    add(text(396,169,pct if total else '0',49,GOLD,weight=700,track=-1.5))
-    add(text(414+len(pct if total else '0')*30,166,'in the last 12 weeks',23,INK))
-    left,right,base=400,857,303
+    add('</g>')
+    size = 31 if total < 10000 else 22 if total < 1000000 else 14
+    add(text(194,160,f'{total:,}',size,INK,'middle',700,-.7))
+    add(text(194,179,'contributions',13,DIM,'middle'))
+    add(line(368,70,368,247,a=.2))
+    add(text(399,88,'CUMULATIVE CONTRIBUTIONS',15,DIM,weight=600,track=1.7))
+    add(text(397,132,pct,37,GOLD,weight=700,track=-1))
+    add(text(410+len(pct)*22,130,'in the last 12 weeks',20,INK))
+    left,right,base=400,863,210
     xs=[left+(right-left)*i/52 for i in range(53)]
-    pts=list(zip(xs,[base-101*sum(series[:i])/max(1,total) for i in range(53)]))
+    pts=list(zip(xs,[base-67*sum(series[:i])/max(1,total) for i in range(53)]))
     for i in (0,13,26,39,52):
-        add(line(xs[i],196,xs[i],base,a=.1))
+        add(line(xs[i],142,xs[i],base,a=.1))
     add(line(left,base,right,base,a=.26))
     for group,color,paint in ((pts[:41],ICE,'mist'),(pts[40:],GOLD,'warm')):
         path='M'+' '.join(f'{a:.2f},{b:.2f}' for a,b in group)
         add(f'<path d="{path} V{base} H{group[0][0]:.2f}Z" fill="url(#{paint})"/>')
         add(f'<path d="{path}" fill="none" stroke="{color}" stroke-linejoin="round" stroke-width="2.6"/>')
-    add(line(xs[40],196,xs[40],base,GOLD,.38))
+    add(line(xs[40],142,xs[40],base,GOLD,.38))
     add(dot(*pts[40],4.5,GOLD))
     add(dot(*pts[-1],19,'url(#glow)'))
     add(dot(*pts[-1],4.5,GOLD))
-    for x0,label,color in [(403,f'First 40 weeks  ·  {total-recent:,}',ICE),(656,f'Last 12 weeks  ·  {recent:,}',GOLD)]:
-        add(dot(x0,344,4.5,color))
-        add(text(x0+13,350,label,17,color,weight=600))
+    for x0,label,color in [(400,f'First 40 weeks  ·  {total-recent:,}',ICE),(650,f'Last 12 weeks  ·  {recent:,}',GOLD)]:
+        add(dot(x0,240,4.5,color))
+        add(text(x0+13,246,label,16 if total<1000000 else 14,color,weight=600))
     sweep(svg,'accumulate',pts,3.4)
     return close(svg)
 
@@ -229,42 +235,152 @@ def percent(v,amount):
     return '<0.1%' if v/amount<.0005 else f'{v/amount:.1%}'
 
 
+def scan_date(group):
+    d = date.fromisoformat(group['as_of'])
+    return f'{day(d)}, {d.year}'
+
+
 def mix(data):
-    groups=[data['public'],data['private']]
-    keys=sorted(set().union(*(g['bytes'] for g in groups)),
-                key=lambda k:(-sum(s['bytes'].get(k,0) for s in groups),k))
-    shown=keys if len(keys)<=8 else keys[:7]+['Other']
-    svg=frame('Languages by visibility','Share of distinct source bytes in each group of accessible repositories.',
-              382,'SOURCE LANGUAGES','By file size  /  '+groups[0]['as_of'])
-    add=svg.append
-    add(line(450,90,450,350))
-    for i,(label,group) in enumerate(zip(['Public','Private'],groups)):
-        offset=450*i
-        x,y,r=offset+125,228,72
-        amount=sum(group['bytes'].values())
-        add(text(offset+35,112,label,24,INK,weight=600))
-        add(text(offset+416,111,f"{group['with_code']:,} repos with source",16,DIM,'end'))
-        add(f'<circle cx="{x}" cy="{y}" r="{r}" stroke="#263c52" stroke-width="19" fill="none"/>')
-        total=0
-        for j,(key,color) in enumerate(zip(shown,PALETTE)):
-            n=(sum(group['bytes'].get(k,0) for k in keys[7:]) if key=='Other'
-               else group['bytes'].get(key,0))
+    """Arc length is additive. Project counts overlap, so show them separately."""
+    groups = [data['public'], data['private']]
+    keys = sorted(set().union(*(g['bytes'] for g in groups)),
+                  key=lambda k: (-sum(s['bytes'].get(k, 0) for s in groups), k))
+    colors = dict(zip(keys, PALETTE + ('#ee9fc9', '#a1eceb', '#b9a6ed', '#e5c186')))
+    subtitle = 'Share of source bytes'
+    if any('projects' in g for g in groups):
+        subtitle += '  /  Repos using each language'
+    svg = frame('Languages by visibility',
+                'Each ring shows the share of unique source bytes. One repository can use several languages.',
+                286, 'SOURCE LANGUAGES', f'{subtitle}     ·     {scan_date(groups[0])}')
+    add = svg.append
+    add(line(450, 69, 450, 264))
+    for offset, label, group in zip((0, 450), ('Public', 'Private'), groups):
+        x, y, r = offset + 105, 175, 61
+        sizes = group['bytes']
+        projects = group.get('projects')
+        amount = sum(sizes.values())
+        # Use the same colors on both sides. Retain small languages when each
+        # group fits on its own even if the combined list is longer than eight.
+        names = sorted(set(sizes).union(projects or {}), key=lambda k: (-sizes.get(k, 0), k))
+        entries = [(k, sizes.get(k, 0)) for k in names]
+        if len(entries) > 8:
+            entries = entries[:7] + [('Other', sum(v for _, v in entries[7:]))]
+        add(text(offset+28, 84, label, 22, INK, weight=600))
+        add(text(offset+200, 83, 'Language', 15, DIM))
+        end = offset + (356 if projects is not None else 420)
+        add(text(end, 83, 'Bytes', 15, DIM, 'end'))
+        if projects is not None:
+            add(text(offset+425, 83, 'Repos', 15, DIM, 'end'))
+        add(f'<circle cx="{x}" cy="{y}" r="{r}" stroke="#263c52" stroke-width="15" fill="none"/>')
+        total = 0
+        for j, (key, n) in enumerate(entries):
+            color = colors.get(key, '#abb4ce')
             if n:
-                circumference=2*pi*r
-                arc=circumference*n/amount
+                circumference = 2*pi*r
+                arc = circumference*n/amount
                 add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{color}" '
-                    f'stroke-width="19" stroke-dasharray="{arc:.5f} {circumference:.5f}" '
+                    f'stroke-width="15" stroke-dasharray="{arc:.5f} {circumference:.5f}" '
                     f'transform="rotate({360*total/amount-90:.5f} {x} {y})"/>')
-                total+=n
-            pos=y+6+26*(j-(len(shown)-1)/2)
-            add(dot(offset+232,pos-5,4.8,color,1 if n else .24))
-            add(text(offset+245,pos,key,15 if len(key)>10 else 17,INK if n else DIM))
-            add(text(offset+420,pos,percent(n,amount) if n else '·',16,color if n else DIM,'end',600))
-        add(text(x,y+2,f"{group['files']:,}",27 if group['files']<100000 else 19,INK,'middle',600))
-        add(text(x,y+23,'unique files',15,DIM,'middle'))
+                total += n
+            pos = 114 + j*21.4
+            add(dot(offset+188, pos-5, 4, color))
+            add(text(offset+200, pos, key, 14 if len(key)>10 else 16))
+            add(text(end, pos, percent(n, amount), 16, color, 'end', 600))
+            if projects is not None and key != 'Other':
+                add(text(offset+425, pos, f'{projects[key]:,}', 16, INK, 'end', 600))
+        add(text(x, y+1, f"{group['with_code']:,}", 30, INK, 'middle', 600))
+        add(text(x, y+20, 'repos', 15, DIM, 'middle'))
         for k in range(60):
-            a=k*pi/30
-            stop=94 if k%5==0 else 90
-            add(line(x+88*cos(a),y+88*sin(a),x+stop*cos(a),y+stop*sin(a),a=.42 if k%5==0 else .24))
-        if not amount: add(text(x,y+117,'No matching source files',15,DIM,'middle'))
+            a = k*pi/30
+            stop = 80 if k%5==0 else 77
+            add(line(x+74*cos(a), y+74*sin(a), x+stop*cos(a), y+stop*sin(a), a=.46 if k%5==0 else .22))
+        if not amount:
+            add(text(offset+200, 164, 'No matching files', 16, DIM))
+    return close(svg)
+
+
+def ecosystem(group):
+    """A public owner map. Rings of satellites encode repository counts, never activity."""
+    owners = group['owners']
+    total = sum(item['scanned'] for item in owners.values())
+    center_x, center_y = 450, 148
+    slots = ((450, 148), (248, 108), (652, 108), (248, 218), (652, 218), (450, 305))
+    tall = 'ledgerandflow' in owners
+    svg = frame('Public project map', description(owners), 366 if tall else 277,
+                'PROJECT MAP', f"{total:,} public {'repository' if total == 1 else 'repositories'}     ·     {scan_date(group)}")
+    add = svg.append
+    add(dot(225, 26, 4.5, ICE))
+    add(text(238, 32, 'With source', 16, DIM))
+    add(f'<circle cx="351" cy="26" r="4" fill="none" stroke="{DIM}" stroke-width="1.6"/>')
+    add(text(364, 32, 'Other', 16, DIM))
+    add('''<style>
+@keyframes orbit {to {transform:rotate(360deg)}}
+@keyframes stream {to {stroke-dashoffset:-96}}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit {animation:orbit 54s linear infinite}
+  .stream {animation:stream 7s linear infinite}
+}
+</style>''')
+    rng = Random(73)
+    for _ in range(92):
+        add(dot(rng.uniform(196, 704), rng.uniform(60, 258), rng.uniform(.5, 1.1), DIM, rng.uniform(.1, .36)))
+    # Start from a neutral hub if the personal account has no public projects.
+    if 'dylantodd' not in owners:
+        add(dot(center_x, center_y, 10, ICE))
+    for index, (key, (name, focus, color)) in enumerate(OWNERS.items()):
+        if not index or key not in owners:
+            continue
+        x, y = slots[index]
+        if y > 270:
+            path = 'M450 148 C325 179 340 305 450 305'
+        else:
+            direction = 1 if x > center_x else -1
+            path = f'M450 148 C{450+direction*97} 148 {x-direction*99} {y} {x} {y}'
+        add(f'<path d="{path}" fill="none" stroke="{color}" stroke-opacity=".11" stroke-width="7"/>')
+        add(f'<path d="{path}" fill="none" stroke="{color}" stroke-opacity=".55" stroke-width="1.3"/>')
+        add(f'<path class="stream" d="{path}" fill="none" stroke="{color}" stroke-width="3" '
+            'stroke-dasharray="4 92" stroke-linecap="round"/>')
+    for index, (key, (name, focus, color)) in enumerate(OWNERS.items()):
+        if key not in owners:
+            continue
+        item = owners[key]
+        count, code = item['scanned'], item['with_code']
+        x, y = slots[index]
+        r = (44 if not index else 27) + min(12, 3.5 * count**.5)
+        add(f'<g transform="translate({x} {y})">')
+        add(dot(0, 0, r + 12, color, .04))
+        add(dot(0, 0, r, SKY))
+        add(dot(0, 0, r, color, .075))
+        for radius, alpha in [(r, .48), (r-7, .15), (r+9, .13)]:
+            add(f'<circle r="{radius:.2f}" stroke="{color}" stroke-opacity="{alpha}" fill="none"/>')
+        add(dot(0, 0, r-6, 'url(#aqua)' if index else 'url(#glow)', .23))
+        # Above 24 projects, use proportional arcs instead of overlapping marks.
+        if count <= 24:
+            add(f'<g class="orbit" style="animation-duration:{48+index*7}s">')
+            for i in range(count):
+                angle = 2*pi*i/count + .67*index - pi/2
+                a, b = r*cos(angle), r*sin(angle)
+                size = min(5.2, 2.2*r/count)
+                if i < code:
+                    add(dot(a, b, size+4, color, .15))
+                    add(dot(a, b, size, color))
+                    add(dot(a, b, size*.35, INK, .9))
+                else:
+                    add(f'<circle cx="{a:.2f}" cy="{b:.2f}" r="{size-.7:.2f}" fill="{SKY}" '
+                        f'stroke="{color}" stroke-width="1.6"/>')
+            add('</g>')
+        else:
+            add(f'<circle r="{r:.2f}" stroke="{color}" fill="none" stroke-width="5" '
+                f'stroke-dasharray="{2*pi*r*code/count:.3f} {2*pi*r:.3f}" transform="rotate(-90)"/>')
+        size = (34 if not index else 24) if count < 1000 else 16
+        add(text(0, size*.34, f'{count:,}', size, INK, 'middle', 700))
+        add('</g>')
+        if index == 0:
+            add(text(x, 240, name, 21, INK, 'middle', 600))
+        else:
+            right = x >= 450
+            start = (x+64 if index == 5 else 710) if right else 190
+            align = 'start' if right else 'end'
+            add(text(start, y-2, name, 18, color, align, 600))
+            add(text(start, y+20, focus, 15, DIM, align))
     return close(svg)

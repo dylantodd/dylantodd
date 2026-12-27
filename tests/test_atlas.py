@@ -1,0 +1,124 @@
+"""Checks for the public project map and migration from byte-only snapshots."""
+from contextlib import redirect_stdout
+from copy import deepcopy
+from datetime import datetime, timezone
+from io import StringIO
+import json
+from pathlib import Path
+import sys
+from unittest import TestCase
+from unittest.mock import patch
+from xml.etree import ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import atlas
+import render
+import test_render
+from test_render import saved, group
+
+
+def sample():
+    public = dict(group(), projects={'HTML': 4, 'JavaScript': 3, 'Python': 1}, scanned=5,
+                  owners={'dylantodd': {'scanned': 3, 'with_code': 3},
+                          'hyphalfarms': {'scanned': 2, 'with_code': 1}})
+    return dict(saved(), languages={'public': public, 'private': group(False)})
+
+
+class Atlas(TestCase):
+    setUp = test_render.TestRender.setUp
+
+    def test_byte_only_migration_and_removal(self):
+        data = sample()
+        render.build(data, self.root)
+        mapped = self.assets/'ecosystem.svg'
+        svg = mapped.read_text(encoding='utf8')
+        ET.fromstring(svg)
+        self.assertIn('5 public repositories', svg)
+        self.assertIn('Hyphal Farms', svg)
+        self.assertNotIn('Ledger', svg)
+        self.assertIn('prefers-reduced-motion: no-preference', svg)
+        for token in ['<script', 'foreignObject', 'href=', 'https:', 'NaN']:
+            self.assertNotIn(token, svg)
+        readme = self.md.read_text(encoding='utf8')
+        self.assertTrue(readme.startswith('Intro\n'))
+        self.assertTrue(readme.endswith('\nEnd\n'))
+        self.assertIn('HTML 4, JavaScript 3, Python 1', readme)
+        self.assertEqual(readme.count('Repositories using each language.'), 1)
+        self.assertEqual(readme.count('!['), 4)
+        self.assertIn('year.svg', readme.split('<details>')[1].split('</details>')[0])
+        data['languages']['private']['projects'] = {'Python': 3, 'Go': 2, 'TypeScript': 2}
+        render.build(data, self.root)
+        self.assertIn('Python 3, Go 2, TypeScript 2', self.md.read_text(encoding='utf8'))
+        self.assertEqual(mapped.read_text(encoding='utf8'), svg)
+        render.build(saved(), self.root)
+        self.assertFalse(mapped.exists())
+        self.assertNotIn('ecosystem.svg', self.md.read_text(encoding='utf8'))
+
+    def test_unknown_or_private_owners_rejected(self):
+        for scope, update in [
+            ('private', {'owners': {'dylantodd': {'scanned': 1, 'with_code': 1}}}),
+            ('public', {'owners': {'unlisted': {'scanned': 1, 'with_code': 1}}}),
+            ('public', {'owners': {'dylantodd': {'scanned': 3, 'with_code': 1}}}),
+            ('public', {'owners': {'dylantodd': {'scanned': 2, 'with_code': True}}}),
+            ('public', {'owners': {'dylantodd': {'scanned': 1, 'with_code': 1, 'repo': 'secret'}}}),
+        ]:
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                data = sample()
+                data['languages'][scope].update(update)
+                render.build(data, self.root)
+        self.assertFalse((self.root/'snapshot.json').exists())
+
+    def test_project_counts_must_be_aggregate_and_possible(self):
+        for update in [{'HTML': True}, {'HTML': 5}, {'HTML': 0}, {'repo': 1}, {}]:
+            data = sample()
+            counts = data['languages']['public']['projects']
+            if update:
+                counts.update(update)
+            else:
+                counts.clear()
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                render.validate(data)
+
+    def test_calendar_refresh_keeps_map_and_source_data(self):
+        data = sample()
+        before = deepcopy(data['languages'])
+        render.build(data, self.root)
+        charts = [self.assets/name for name in ('languages.svg', 'ecosystem.svg')]
+        original = [path.read_bytes() for path in charts]
+        with patch.object(render, 'collect', return_value=data['daily'][1:]+[3]):
+            after = render.refresh(data, render.validate(data)+render.DAY)
+        render.build(after, self.root)
+        self.assertEqual(after['languages'], before)
+        self.assertEqual([path.read_bytes() for path in charts], original)
+
+    def test_dense_map_and_no_source(self):
+        data = sample()
+        block = data['languages']['public']
+        block.update(scanned=150, with_code=0, projects={}, files=0, bytes={},
+                     owners={name: {'scanned': 25, 'with_code': 0} for name in atlas.OWNERS})
+        render.build(data, self.root)
+        self.assertIn('Ledger &amp; Flow', (self.assets/'ecosystem.svg').read_text(encoding='utf8'))
+        self.assertIn('No matching files', (self.assets/'languages.svg').read_text(encoding='utf8'))
+
+    def run_update(self, groups):
+        with patch.object(render, 'ROOT', self.root), patch.object(sys, 'argv', ['render.py', '--update']), \
+                patch.object(render, 'collect', return_value=saved()['daily'][1:]+[12]), \
+                patch.object(render, 'datetime', wraps=datetime) as clock, \
+                patch('portfolio.inventory', return_value=groups), redirect_stdout(StringIO()):
+            clock.now.return_value = datetime(2026, 12, 21, tzinfo=timezone.utc)
+            render.main()
+
+    def test_local_update_and_coverage_guard(self):
+        render.build(sample(), self.root)
+        groups = sample()['languages']
+        groups['private']['projects'] = {'Python': 3, 'Go': 2, 'TypeScript': 2}
+        self.run_update(groups)
+        result = json.loads((self.root/'snapshot.json').read_text(encoding='utf8'))
+        self.assertEqual(result['end'], '2026-12-20')
+        self.assertEqual(result['daily'][-1], 12)
+        self.assertEqual(result['languages'], groups)
+        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        groups['private']['scanned'] -= 1
+        with self.assertRaisesRegex(RuntimeError, 'Private coverage'):
+            self.run_update(groups)
+        self.assertTrue(all(p.read_bytes() == content for p, content in before.items()))

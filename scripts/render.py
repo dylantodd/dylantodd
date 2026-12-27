@@ -7,6 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import charts
+from atlas import OWNERS, description
 from collect import collect, DAY, DAYS
 from sources import LANGUAGE
 
@@ -21,17 +22,41 @@ def valid_date(s):
     return d
 
 
-def check_source(s):
-    if (type(s) is not dict or set(s) != {'scanned','with_code','files','bytes','as_of'}
-            or type(s['bytes']) is not dict):
+def check_source(s, *, public=False):
+    required = {'scanned', 'with_code', 'files', 'bytes', 'as_of'}
+    allowed = required | {'projects'}
+    if public:
+        allowed.add('owners')
+    if type(s) is not dict or not required <= set(s) <= allowed or type(s['bytes']) is not dict:
         raise ValueError('Unexpected language fields.')
     valid_date(s['as_of'])
-    if not all(type(s[k]) is int and s[k]>=0 for k in ('scanned','with_code','files')):
+    if not all(type(s[k]) is int and s[k] >= 0 for k in ('scanned', 'with_code', 'files')):
         raise ValueError('Unexpected inventory count.')
-    if (s['scanned']<=0 or s['with_code']>s['scanned'] or len(s['bytes'])>s['files']
-            or bool(s['bytes'])!=bool(s['with_code']) or bool(s['bytes'])!=bool(s['files'])
-            or any(k not in LANGUAGE.values() or type(v) is not int or v<1 for k,v in s['bytes'].items())):
+    scanned, source = s['scanned'], s['with_code']
+    if (scanned <= 0 or source > scanned or len(s['bytes']) > s['files']
+            or bool(s['bytes']) != bool(source) or bool(s['bytes']) != bool(s['files'])
+            or any(k not in LANGUAGE.values() or type(v) is not int or v < 1 for k, v in s['bytes'].items())):
         raise ValueError('Invalid language totals.')
+    # Old snapshots had only byte counts. Missing project counts are unknown.
+    if 'projects' in s:
+        counts = s['projects']
+        if (type(counts) is not dict or not set(s['bytes']) <= set(counts)
+                or any(k not in LANGUAGE.values() or type(v) is not int or not 1 <= v <= source
+                       for k, v in counts.items()) or sum(counts.values()) < source):
+            raise ValueError('Invalid language project counts.')
+    if 'owners' in s:
+        owners = s['owners']
+        if type(owners) is not dict or not owners or not set(owners) <= set(OWNERS):
+            raise ValueError('Unexpected public owners.')
+        for item in owners.values():
+            if (type(item) is not dict or set(item) != {'scanned', 'with_code'}
+                    or any(type(n) is not int for n in item.values())
+                    or item['scanned'] < 1 or not 0 <= item['with_code'] <= item['scanned']):
+                raise ValueError('Invalid public owner counts.')
+        remaining = scanned - sum(item['scanned'] for item in owners.values())
+        with_code = source - sum(item['with_code'] for item in owners.values())
+        if not 0 <= with_code <= remaining:
+            raise ValueError('Public map exceeds the inventory.')
 
 
 def validate(data):
@@ -46,31 +71,46 @@ def validate(data):
         groups=data['languages']
         if type(groups) is not dict or set(groups)!={'public','private'}:
             raise ValueError('Expected both public and private language totals.')
-        for group in groups.values():
-            check_source(group)
+        for scope, group in groups.items():
+            check_source(group, public=scope == 'public')
         if groups['public']['as_of']!=groups['private']['as_of']:
             raise ValueError('Language scan dates disagree.')
     return end
 
 
 def readme(data):
-    end=validate(data)
-    daily=data['daily']
-    a=charts.timespan(end-83*DAY,end)
-    b=charts.timespan(end-363*DAY,end)
-    labels=', '.join(map(str,charts.weeks(daily[-84:])))
-    lines=[START,
-        f"![{a}. {sum(daily[-84:]):,} public and private GitHub contributions over {sum(bool(v) for v in daily[-84:])} active days. Weekly totals in order, {labels}.](./assets/activity.svg)",
-        "",f"![{b}. {sum(daily):,} contributions in 52 weeks, clockwise from the top. {sum(daily[:-84]):,} in the first 40 weeks and {sum(daily[-84:]):,} in the last 12.](./assets/year.svg)"]
+    end = validate(data)
+    daily = data['daily']
+    a = charts.timespan(end-83*DAY, end)
+    b = charts.timespan(end-363*DAY, end)
+    labels = ', '.join(map(str, charts.weeks(daily[-84:])))
+    weekly = (f"![{a}. {sum(daily[-84:]):,} public and private GitHub contributions over "
+              f"{sum(bool(v) for v in daily[-84:])} active days. Weekly totals in order, "
+              f"{labels}.](./assets/activity.svg)")
+    year = (f"![{b}. {sum(daily):,} contributions in 52 weeks, clockwise from the top. "
+            f"{sum(daily[:-84]):,} in the first 40 weeks and {sum(daily[-84:]):,} in the last 12.]"
+            "(./assets/year.svg)")
+    owners = data.get('languages', {}).get('public', {}).get('owners')
+    blocks = [START]
+    if owners:
+        blocks.append(f"![{description(owners)}](./assets/ecosystem.svg)")
+    blocks.append(weekly)
+    if not owners:
+        blocks.append(year)
     if 'languages' in data:
-        summary=[]
-        for name in ('public','private'):
-            group=data['languages'][name]
-            amount=sum(group['bytes'].values())
-            shares=', '.join(f'{k} {charts.percent(v,amount)}' for k,v in group['bytes'].items())
+        summary = []
+        for name in ('public', 'private'):
+            group = data['languages'][name]
+            amount = sum(group['bytes'].values())
+            shares = ', '.join(f'{k} {charts.percent(v,amount)}' for k,v in group['bytes'].items())
             summary.append(f"{name.title()} source by bytes. {shares or 'No matching files'}.")
-        lines.extend(['',f"![{' '.join(summary)}](./assets/languages.svg)"])
-    return '\n'.join(lines+[STOP])
+            if group.get('projects'):
+                counts = ', '.join(f'{k} {v}' for k, v in group['projects'].items())
+                summary.append(f"Repositories using each language. {counts}.")
+        blocks.append(f"![{' '.join(summary)}](./assets/languages.svg)")
+    if owners:
+        blocks.extend(['<details>\n<summary>Explore 52 weeks of contributions</summary>', year, '</details>'])
+    return '\n\n'.join(blocks + [STOP])
 
 
 def build(data,root=ROOT):
@@ -85,15 +125,18 @@ def build(data,root=ROOT):
             'snapshot.json':json.dumps(data,separators=(',',':'))+'\n'}
     if 'languages' in data:
         result['assets/languages.svg']=charts.mix(data['languages'])
+        public = data['languages']['public']
+        if public.get('owners'):
+            result['assets/ecosystem.svg'] = charts.ecosystem(public)
     for k,s in result.items():
         if k.endswith('.svg'):
             ElementTree.fromstring(s)
     for k,s in result.items():
         (root/k).write_text(s,encoding='utf-8',newline='\n')
-    # Remove only the two obsolete generated assets, including on a v2 overlay.
-    (root/'assets/hours.svg').unlink(missing_ok=True)
-    if 'languages' not in data:
-        (root/'assets/languages.svg').unlink(missing_ok=True)
+    # Remove stale generated assets when a scan is removed or replaced.
+    for asset in ('assets/hours.svg', 'assets/languages.svg', 'assets/ecosystem.svg'):
+        if asset not in result:
+            (root/asset).unlink(missing_ok=True)
 
 
 def refresh(saved,end,*,accept_drop=False):
@@ -116,17 +159,19 @@ def refresh(saved,end,*,accept_drop=False):
 def main():
     parser=ArgumentParser(description='Generate Dylan Todd’s GitHub profile graphics.')
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--update', action='store_true',
+                      help='Refresh the calendar, both language charts and the map locally in one pass.')
     mode.add_argument('--refresh',action='store_true',help='Update the shared calendar. Preserve both language charts.')
-    mode.add_argument('--all',action='store_true',help='Add or refresh both language donuts using the local gh login.')
-    mode.add_argument('--no-languages',action='store_true',help='Remove the language snapshot and both donuts.')
+    mode.add_argument('--all',action='store_true',help='Refresh both language charts and the public map using the local gh login.')
+    mode.add_argument('--no-languages',action='store_true',help='Remove the source inventory, the language charts and the map.')
     parser.add_argument('--accept-drop',action='store_true',help='Allow a verified decrease in historical calendar counts or private coverage.')
     args=parser.parse_args()
     today=datetime.now(timezone.utc).date()
     data=json.loads((ROOT/'snapshot.json').read_text(encoding='utf8'))
     validate(data)
-    if args.refresh:
+    if args.refresh or args.update:
         data=refresh(data,today-DAY,accept_drop=args.accept_drop)
-    elif args.all:
+    if args.all or args.update:
         from portfolio import inventory
         groups=inventory(today)
         if 'languages' in data and not args.accept_drop:
@@ -135,7 +180,7 @@ def main():
         data['languages']=groups
     elif args.no_languages:
         data.pop('languages',None)
-    build(data)
+    build(data, ROOT)
     print('Profile ready. Review the generated charts and aggregates before committing.')
 
 

@@ -1,4 +1,4 @@
-"""Language mix by unique file bytes, using only Git tree metadata."""
+"""Language mix by unique file bytes and repository count, using Git tree metadata."""
 from collections import Counter
 import re
 from pathlib import PurePosixPath
@@ -35,30 +35,42 @@ def language(path, static=False):
     return LANGUAGE.get(path.suffix.lstrip('.'))
 
 
+def source_files(tree):
+    """Apply the same file rules to the map, project counts and byte totals."""
+    tree = list(tree)
+    static = any(path.lower() == "dist/index.html" for path, _, _ in tree)
+    for path, size, sha in tree:
+        tag = language(path, static=static)
+        if tag and size != 0:
+            if type(size) is not int or size < 1 or not re.fullmatch(r'[0-9a-f]{40}', sha):
+                raise ValueError('Unusable file metadata.')
+            yield tag, size, sha
+
+
 def summarize(trees):
-    """A shared file counts once across the portfolio, even if it occurs in many sites."""
+    """Count shared bytes once per inventory and each language once per repository."""
     blobs = {}
+    projects = Counter()
     scanned = with_code = 0
     for tree in trees:
         scanned += 1
-        matched = False
-        tree = list(tree)
-        static = any(path.lower() == "dist/index.html" for path, _, _ in tree)
-        for path,size,sha in tree:
-            tag = language(path, static=static)
-            if not tag or size == 0:
-                continue
-            if type(size) is not int or size < 1 or not re.fullmatch(r'[0-9a-f]{40}', sha):
-                raise ValueError('Unusable file metadata.')
-            matched = True
+        languages = set()
+        for tag, size, sha in source_files(tree):
+            # Presence follows the local file extension even for a shared blob.
+            languages.add(tag)
             # Stable tie-break if the very same bytes appear under two extensions.
             if sha in blobs and size != blobs[sha][1]:
                 raise ValueError('Inconsistent file size.')
             if sha not in blobs or tag < blobs[sha][0]:
                 blobs[sha] = (tag, size)
-        with_code += int(matched)
+        with_code += bool(languages)
+        projects.update(languages)
     totals = Counter()
     for name,n in blobs.values():
         totals[name] += n
+
+    def ranked(counts):
+        return dict(sorted(counts.items(), key=lambda pair: (-pair[1], pair[0])))
+
     return dict(scanned=scanned, with_code=with_code, files=len(blobs),
-                bytes=dict(sorted(totals.items(), key=lambda pair:(-pair[1],pair[0]))))
+                bytes=ranked(totals), projects=ranked(projects))

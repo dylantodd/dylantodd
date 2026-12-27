@@ -68,12 +68,31 @@ class Portfolio(unittest.TestCase):
         with patch.object(p, '_get', side_effect=simulate()), redirect_stdout(stream):
             groups = p.inventory(TODAY)
         self.assertEqual(groups, {
-            'public': dict(scanned=1, with_code=1, files=2, bytes={'HTML': 80, 'CSS': 100}, as_of='2026-12-20'),
-            'private': dict(scanned=2, with_code=2, files=3, bytes={'HTML': 80, 'CSS': 200}, as_of='2026-12-20'),
+            'public': dict(scanned=1, with_code=1, files=2, projects={'CSS': 1, 'HTML': 1}, bytes={'HTML': 80, 'CSS': 100}, as_of='2026-12-20'),
+            'private': dict(scanned=2, with_code=2, files=3, projects={'CSS': 2, 'HTML': 2}, bytes={'HTML': 80, 'CSS': 200}, as_of='2026-12-20'),
         })
         self.assertIn('Private repositories scanned: 2', stream.getvalue())
         for text in ['confidential', 'example-org', 'release/site', 'a'*40]:
             self.assertNotIn(text, json.dumps(groups) + stream.getvalue())
+
+    def test_public_map_only_includes_listed_public_owners(self):
+        fetch = simulate()
+
+        def mixed(endpoint, fields):
+            data = fetch(endpoint, fields)
+            if endpoint.startswith('user/repos?'):
+                for row in data:
+                    # Even a listed organization with private repos stays off the map.
+                    owner = 'HyphalFarms' if row['private'] else 'DylanTodd'
+                    row['full_name'] = row['full_name'].replace('example-org', owner)
+            return data
+
+        with patch.object(p, '_get', side_effect=mixed), redirect_stdout(StringIO()):
+            groups = p.inventory(TODAY)
+        self.assertEqual(groups['public']['owners'], {'dylantodd': {'scanned': 1, 'with_code': 1}})
+        self.assertNotIn('owners', groups['private'])
+        for token in ('project-', 'hyphalfarms', 'release/site', 'confidential'):
+            self.assertNotIn(token, json.dumps(groups).lower())
 
     def test_incomplete_or_invisible_coverage(self):
         for kwargs in [dict(changed=True), dict(private=False), dict(truncated=True), dict(no_author=True)]:

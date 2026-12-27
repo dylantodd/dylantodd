@@ -6,8 +6,9 @@ import re
 import subprocess
 from urllib.parse import quote, urlencode
 
+from atlas import record
 from collect import USER
-from sources import summarize
+from sources import source_files, summarize
 
 
 def _get(endpoint, fields):
@@ -68,7 +69,7 @@ def _catalog():
         page += 1
 
 
-def _trees(repos, visibility):
+def _trees(repos, visibility, owners):
     for name, branch, scope in repos.values():
         if scope != visibility:
             continue
@@ -84,7 +85,10 @@ def _trees(repos, visibility):
                     '{truncated, tree: [.tree[] | select(.type=="blob") | {path, size, sha, mode}]}')
         if tree['truncated'] is not False or type(tree['tree']) is not list:
             raise RuntimeError('GitHub returned an incomplete source tree. No partial totals were generated.')
-        yield [(f['path'], f['size'], f['sha']) for f in tree['tree'] if f['mode'] in ('100644','100755')]
+        files = [(f['path'], f['size'], f['sha']) for f in tree['tree'] if f['mode'] in ('100644','100755')]
+        if visibility == 'public':
+            record(owners, name.split('/')[0], any(source_files(files)))
+        yield files
 
 
 def inventory(as_of: date) -> dict:
@@ -99,7 +103,10 @@ def inventory(as_of: date) -> dict:
             raise RuntimeError('No private repositories visible. Check GitHub CLI and organization access.')
         result = {}
         for scope in ('public', 'private'):
-            group = summarize(_trees(repos, scope))
+            owners = {}
+            group = summarize(_trees(repos, scope, owners))
+            if scope == 'public' and owners:
+                group['owners'] = dict(sorted(owners.items()))
             if not group['scanned']:
                 raise RuntimeError(f'No {scope} repositories with matching contributions. Check account access.')
             group['as_of'] = as_of.isoformat()
