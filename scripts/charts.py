@@ -305,7 +305,11 @@ def _orbit(add, x, y, item, color, index):
     add(dot(0, 0, r, color, .075))
     for radius, alpha in ((r, .48), (r-7, .15), (r+9, .13)):
         add(f'<circle r="{radius:.2f}" stroke="{color}" stroke-opacity="{alpha}" fill="none"/>')
-    add(dot(0, 0, r-6, 'url(#aqua)' if index else 'url(#glow)', .23))
+    add(f'<defs><radialGradient id="halo-{index}">'
+        f'<stop stop-color="{color}" stop-opacity=".18"/>'
+        f'<stop offset="1" stop-color="{color}" stop-opacity="0"/>'
+        '</radialGradient></defs>')
+    add(dot(0, 0, r-6, f'url(#halo-{index})'))
     add(f'<g class="orbit" style="animation-duration:{48+index*7}s">')
     if count <= 24:
         for i in range(count):
@@ -386,7 +390,7 @@ def ecosystem(groups):
         index = list(OWNERS).index(key)
         _orbit(add, x, y, item, color, index)
         if index == 0:
-            add(text(x, y+88, name, 21, INK, 'middle', 600))
+            add(text(x, y+88, name, 21, color, 'middle', 600))
         else:
             right = x > cx
             add(text(x + (66 if right else -66), y+7, name, 22, color,

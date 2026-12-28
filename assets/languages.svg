@@ -20,42 +20,42 @@
 <text x="356.00" y="83.00" font-size="15" font-weight="400" text-anchor="end" fill="#abc1d4" letter-spacing="0">Byte share</text>
 <text x="425.00" y="83.00" font-size="15" font-weight="400" text-anchor="end" fill="#abc1d4" letter-spacing="0">Repos</text>
 <circle cx="105" cy="175" r="61" stroke="#263c52" stroke-width="15" fill="none"/>
-<circle cx="105" cy="175" r="61" fill="none" stroke="#ffbf72" stroke-width="15" stroke-dasharray="94.97873 383.27430" transform="rotate(-90.00000 105 175)"/>
+<circle cx="105" cy="175" r="61" fill="none" stroke="#ffbf72" stroke-width="15" stroke-dasharray="94.40332 383.27430" transform="rotate(-90.00000 105 175)"/>
 <circle cx="188.00" cy="109.00" r="4.00" fill="#ffbf72" opacity="1.000"/>
 <text x="200.00" y="114.00" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">CSS</text>
-<text x="356.00" y="114.00" font-size="16" font-weight="600" text-anchor="end" fill="#ffbf72" letter-spacing="0">24.8%</text>
+<text x="356.00" y="114.00" font-size="16" font-weight="600" text-anchor="end" fill="#ffbf72" letter-spacing="0">24.6%</text>
 <text x="425.00" y="114.00" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">11</text>
-<circle cx="105" cy="175" r="61" fill="none" stroke="#88b2ff" stroke-width="15" stroke-dasharray="89.41807 383.27430" transform="rotate(-0.78884 105 175)"/>
+<circle cx="105" cy="175" r="61" fill="none" stroke="#88b2ff" stroke-width="15" stroke-dasharray="88.87634 383.27430" transform="rotate(-1.32932 105 175)"/>
 <circle cx="188.00" cy="130.40" r="4.00" fill="#88b2ff" opacity="1.000"/>
 <text x="200.00" y="135.40" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">JavaScript</text>
-<text x="356.00" y="135.40" font-size="16" font-weight="600" text-anchor="end" fill="#88b2ff" letter-spacing="0">23.3%</text>
+<text x="356.00" y="135.40" font-size="16" font-weight="600" text-anchor="end" fill="#88b2ff" letter-spacing="0">23.2%</text>
 <text x="425.00" y="135.40" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">11</text>
-<circle cx="105" cy="175" r="61" fill="none" stroke="#6ae5cf" stroke-width="15" stroke-dasharray="81.68374 383.27430" transform="rotate(83.19932 105 175)"/>
+<circle cx="105" cy="175" r="61" fill="none" stroke="#6ae5cf" stroke-width="15" stroke-dasharray="81.18887 383.27430" transform="rotate(82.15002 105 175)"/>
 <circle cx="188.00" cy="151.80" r="4.00" fill="#6ae5cf" opacity="1.000"/>
 <text x="200.00" y="156.80" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">HTML</text>
-<text x="356.00" y="156.80" font-size="16" font-weight="600" text-anchor="end" fill="#6ae5cf" letter-spacing="0">21.3%</text>
+<text x="356.00" y="156.80" font-size="16" font-weight="600" text-anchor="end" fill="#6ae5cf" letter-spacing="0">21.2%</text>
 <text x="425.00" y="156.80" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">12</text>
-<circle cx="105" cy="175" r="61" fill="none" stroke="#ff907e" stroke-width="15" stroke-dasharray="53.20886 383.27430" transform="rotate(159.92283 105 175)"/>
+<circle cx="105" cy="175" r="61" fill="none" stroke="#ff907e" stroke-width="15" stroke-dasharray="55.20852 383.27430" transform="rotate(158.40871 105 175)"/>
 <circle cx="188.00" cy="173.20" r="4.00" fill="#ff907e" opacity="1.000"/>
 <text x="200.00" y="178.20" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">Python</text>
-<text x="356.00" y="178.20" font-size="16" font-weight="600" text-anchor="end" fill="#ff907e" letter-spacing="0">13.9%</text>
+<text x="356.00" y="178.20" font-size="16" font-weight="600" text-anchor="end" fill="#ff907e" letter-spacing="0">14.4%</text>
 <text x="425.00" y="178.20" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">5</text>
-<circle cx="105" cy="175" r="61" fill="none" stroke="#cbb1ff" stroke-width="15" stroke-dasharray="35.21010 383.27430" transform="rotate(209.90058 105 175)"/>
+<circle cx="105" cy="175" r="61" fill="none" stroke="#cbb1ff" stroke-width="15" stroke-dasharray="34.99678 383.27430" transform="rotate(210.26469 105 175)"/>
 <circle cx="188.00" cy="194.60" r="4.00" fill="#cbb1ff" opacity="1.000"/>
 <text x="200.00" y="199.60" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">SCSS</text>
-<text x="356.00" y="199.60" font-size="16" font-weight="600" text-anchor="end" fill="#cbb1ff" letter-spacing="0">9.2%</text>
+<text x="356.00" y="199.60" font-size="16" font-weight="600" text-anchor="end" fill="#cbb1ff" letter-spacing="0">9.1%</text>
 <text x="425.00" y="199.60" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">2</text>
-<circle cx="105" cy="175" r="61" fill="none" stroke="#68c9ff" stroke-width="15" stroke-dasharray="20.94718 383.27430" transform="rotate(242.97255 105 175)"/>
+<circle cx="105" cy="175" r="61" fill="none" stroke="#68c9ff" stroke-width="15" stroke-dasharray="20.82027 383.27430" transform="rotate(243.13629 105 175)"/>
 <circle cx="188.00" cy="216.00" r="4.00" fill="#68c9ff" opacity="1.000"/>
 <text x="200.00" y="221.00" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">Less</text>
-<text x="356.00" y="221.00" font-size="16" font-weight="600" text-anchor="end" fill="#68c9ff" letter-spacing="0">5.5%</text>
+<text x="356.00" y="221.00" font-size="16" font-weight="600" text-anchor="end" fill="#68c9ff" letter-spacing="0">5.4%</text>
 <text x="425.00" y="221.00" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">1</text>
-<circle cx="105" cy="175" r="61" fill="none" stroke="#abb4ce" stroke-width="15" stroke-dasharray="4.40589 383.27430" transform="rotate(262.64771 105 175)"/>
+<circle cx="105" cy="175" r="61" fill="none" stroke="#abb4ce" stroke-width="15" stroke-dasharray="4.37920 383.27430" transform="rotate(262.69225 105 175)"/>
 <circle cx="188.00" cy="237.40" r="4.00" fill="#abb4ce" opacity="1.000"/>
 <text x="200.00" y="242.40" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">R</text>
 <text x="356.00" y="242.40" font-size="16" font-weight="600" text-anchor="end" fill="#abb4ce" letter-spacing="0">1.1%</text>
 <text x="425.00" y="242.40" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">1</text>
-<circle cx="105" cy="175" r="61" fill="none" stroke="#c9df73" stroke-width="15" stroke-dasharray="3.42173 383.27430" transform="rotate(266.78605 105 175)"/>
+<circle cx="105" cy="175" r="61" fill="none" stroke="#c9df73" stroke-width="15" stroke-dasharray="3.40100 383.27430" transform="rotate(266.80552 105 175)"/>
 <circle cx="188.00" cy="258.80" r="4.00" fill="#c9df73" opacity="1.000"/>
 <text x="200.00" y="263.80" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">Swift</text>
 <text x="356.00" y="263.80" font-size="16" font-weight="600" text-anchor="end" fill="#c9df73" letter-spacing="0">0.9%</text>
@@ -127,46 +127,46 @@
 <text x="806.00" y="83.00" font-size="15" font-weight="400" text-anchor="end" fill="#abc1d4" letter-spacing="0">Byte share</text>
 <text x="875.00" y="83.00" font-size="15" font-weight="400" text-anchor="end" fill="#abc1d4" letter-spacing="0">Repos</text>
 <circle cx="555" cy="175" r="61" stroke="#263c52" stroke-width="15" fill="none"/>
-<circle cx="555" cy="175" r="61" fill="none" stroke="#6ae5cf" stroke-width="15" stroke-dasharray="191.34869 383.27430" transform="rotate(-90.00000 555 175)"/>
+<circle cx="555" cy="175" r="61" fill="none" stroke="#6ae5cf" stroke-width="15" stroke-dasharray="190.62563 383.27430" transform="rotate(-90.00000 555 175)"/>
 <circle cx="638.00" cy="109.00" r="4.00" fill="#6ae5cf" opacity="1.000"/>
 <text x="650.00" y="114.00" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">HTML</text>
-<text x="806.00" y="114.00" font-size="16" font-weight="600" text-anchor="end" fill="#6ae5cf" letter-spacing="0">49.9%</text>
-<text x="875.00" y="114.00" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">35</text>
-<circle cx="555" cy="175" r="61" fill="none" stroke="#ffbf72" stroke-width="15" stroke-dasharray="82.51738 383.27430" transform="rotate(89.72906 555 175)"/>
+<text x="806.00" y="114.00" font-size="16" font-weight="600" text-anchor="end" fill="#6ae5cf" letter-spacing="0">49.7%</text>
+<text x="875.00" y="114.00" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">38</text>
+<circle cx="555" cy="175" r="61" fill="none" stroke="#ffbf72" stroke-width="15" stroke-dasharray="82.09475 383.27430" transform="rotate(89.04990 555 175)"/>
 <circle cx="638.00" cy="130.40" r="4.00" fill="#ffbf72" opacity="1.000"/>
 <text x="650.00" y="135.40" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">CSS</text>
-<text x="806.00" y="135.40" font-size="16" font-weight="600" text-anchor="end" fill="#ffbf72" letter-spacing="0">21.5%</text>
-<text x="875.00" y="135.40" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">35</text>
-<circle cx="555" cy="175" r="61" fill="none" stroke="#88b2ff" stroke-width="15" stroke-dasharray="58.29629 383.27430" transform="rotate(167.23558 555 175)"/>
+<text x="806.00" y="135.40" font-size="16" font-weight="600" text-anchor="end" fill="#ffbf72" letter-spacing="0">21.4%</text>
+<text x="875.00" y="135.40" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">38</text>
+<circle cx="555" cy="175" r="61" fill="none" stroke="#88b2ff" stroke-width="15" stroke-dasharray="61.74668 383.27430" transform="rotate(166.15945 555 175)"/>
 <circle cx="638.00" cy="151.80" r="4.00" fill="#88b2ff" opacity="1.000"/>
 <text x="650.00" y="156.80" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">JavaScript</text>
-<text x="806.00" y="156.80" font-size="16" font-weight="600" text-anchor="end" fill="#88b2ff" letter-spacing="0">15.2%</text>
-<text x="875.00" y="156.80" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">35</text>
-<circle cx="555" cy="175" r="61" fill="none" stroke="#cbb1ff" stroke-width="15" stroke-dasharray="34.27067 383.27430" transform="rotate(221.99183 555 175)"/>
+<text x="806.00" y="156.80" font-size="16" font-weight="600" text-anchor="end" fill="#88b2ff" letter-spacing="0">16.1%</text>
+<text x="875.00" y="156.80" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">38</text>
+<circle cx="555" cy="175" r="61" fill="none" stroke="#cbb1ff" stroke-width="15" stroke-dasharray="32.72536 383.27430" transform="rotate(224.15657 555 175)"/>
 <circle cx="638.00" cy="173.20" r="4.00" fill="#cbb1ff" opacity="1.000"/>
 <text x="650.00" y="178.20" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">SCSS</text>
-<text x="806.00" y="178.20" font-size="16" font-weight="600" text-anchor="end" fill="#cbb1ff" letter-spacing="0">8.9%</text>
+<text x="806.00" y="178.20" font-size="16" font-weight="600" text-anchor="end" fill="#cbb1ff" letter-spacing="0">8.5%</text>
 <text x="875.00" y="178.20" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">13</text>
-<circle cx="555" cy="175" r="61" fill="none" stroke="#ff907e" stroke-width="15" stroke-dasharray="8.35142 383.27430" transform="rotate(254.18141 555 175)"/>
+<circle cx="555" cy="175" r="61" fill="none" stroke="#ff907e" stroke-width="15" stroke-dasharray="7.97484 383.27430" transform="rotate(254.89469 555 175)"/>
 <circle cx="638.00" cy="194.60" r="4.00" fill="#ff907e" opacity="1.000"/>
 <text x="650.00" y="199.60" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">Python</text>
-<text x="806.00" y="199.60" font-size="16" font-weight="600" text-anchor="end" fill="#ff907e" letter-spacing="0">2.2%</text>
+<text x="806.00" y="199.60" font-size="16" font-weight="600" text-anchor="end" fill="#ff907e" letter-spacing="0">2.1%</text>
 <text x="875.00" y="199.60" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">15</text>
-<circle cx="555" cy="175" r="61" fill="none" stroke="#c9df73" stroke-width="15" stroke-dasharray="6.68721 383.27430" transform="rotate(262.02569 555 175)"/>
+<circle cx="555" cy="175" r="61" fill="none" stroke="#c9df73" stroke-width="15" stroke-dasharray="6.38568 383.27430" transform="rotate(262.38526 555 175)"/>
 <circle cx="638.00" cy="216.00" r="4.00" fill="#c9df73" opacity="1.000"/>
 <text x="650.00" y="221.00" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">Swift</text>
 <text x="806.00" y="221.00" font-size="16" font-weight="600" text-anchor="end" fill="#c9df73" letter-spacing="0">1.7%</text>
 <text x="875.00" y="221.00" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">1</text>
-<circle cx="555" cy="175" r="61" fill="none" stroke="#ee9fc9" stroke-width="15" stroke-dasharray="1.12214 383.27430" transform="rotate(268.30682 555 175)"/>
+<circle cx="555" cy="175" r="61" fill="none" stroke="#ee9fc9" stroke-width="15" stroke-dasharray="1.07154 383.27430" transform="rotate(268.38317 555 175)"/>
 <circle cx="638.00" cy="237.40" r="4.00" fill="#ee9fc9" opacity="1.000"/>
 <text x="650.00" y="242.40" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">TypeScript</text>
 <text x="806.00" y="242.40" font-size="16" font-weight="600" text-anchor="end" fill="#ee9fc9" letter-spacing="0">0.3%</text>
 <text x="875.00" y="242.40" font-size="16" font-weight="600" text-anchor="end" fill="#f4f9fc" letter-spacing="0">2</text>
-<circle cx="555" cy="175" r="61" fill="none" stroke="#abb4ce" stroke-width="15" stroke-dasharray="0.68051 383.27430" transform="rotate(269.36082 555 175)"/>
+<circle cx="555" cy="175" r="61" fill="none" stroke="#abb4ce" stroke-width="15" stroke-dasharray="0.64982 383.27430" transform="rotate(269.38964 555 175)"/>
 <circle cx="638.00" cy="258.80" r="4.00" fill="#abb4ce" opacity="1.000"/>
 <text x="650.00" y="263.80" font-size="16" font-weight="400" text-anchor="start" fill="#f4f9fc" letter-spacing="0">Other</text>
 <text x="806.00" y="263.80" font-size="16" font-weight="600" text-anchor="end" fill="#abb4ce" letter-spacing="0">0.2%</text>
-<text x="555.00" y="176.00" font-size="30" font-weight="600" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">40</text>
+<text x="555.00" y="176.00" font-size="30" font-weight="600" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">43</text>
 <text x="555.00" y="195.00" font-size="15" font-weight="400" text-anchor="middle" fill="#abc1d4" letter-spacing="0">repos</text>
 <path d="M629.00 175.00L635.00 175.00" stroke="#abc1d4" opacity="0.460" stroke-width="1" stroke-linecap="round"/>
 <path d="M628.59 182.74L631.58 183.05" stroke="#abc1d4" opacity="0.220" stroke-width="1" stroke-linecap="round"/>

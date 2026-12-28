@@ -10,13 +10,13 @@ class Owner(NamedTuple):
 
 # Insertion order defines the two columns around the personal account.
 OWNERS = {owner.login.lower(): owner for owner in (
-    Owner('Dylan', 'dylantodd', '#ffbf72'),
-    Owner('Hyphal', 'hyphalFarms', '#6ae5cf'),
-    Owner('Faro', 'faroDigitalStudio', '#88b2ff'),
-    Owner('Clew', 'clewInvestigations', '#cbb1ff'),
-    Owner('Dotlao', 'dotLao', '#ff907e'),
-    Owner('Oddfield', 'oddfieldProductions', '#c9df73'),
-    Owner('Idle Prophets', 'idleProphets', '#f3a9ce'),
+    Owner('Dylan', 'dylantodd', '#55e2df'),
+    Owner('Hyphal', 'hyphalFarms', '#61a8ff'),
+    Owner('Faro', 'faroDigitalStudio', '#ffa04b'),
+    Owner('Clew', 'clewInvestigations', '#ff626c'),
+    Owner('Dotlao', 'dotLao', '#be91ff'),
+    Owner('Oddfield', 'oddfieldProductions', '#63e584'),
+    Owner('Idle Prophets', 'idleProphets', '#f7f9ff'),
 )}
 
 
