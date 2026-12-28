@@ -1,13 +1,12 @@
 """Build self-contained charts from daily totals and an optional local language scan."""
 from argparse import ArgumentParser
-from base64 import b64encode
 from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 from xml.etree import ElementTree
 
 import charts
-from atlas import OWNERS, description
+from atlas import OWNERS, description, nodes
 from collect import collect, DAY, DAYS
 from sources import LANGUAGE
 
@@ -25,8 +24,7 @@ def valid_date(s):
 def check_source(s, *, public=False):
     required = {'scanned', 'with_code', 'files', 'bytes', 'as_of'}
     allowed = required | {'projects'}
-    if public:
-        allowed.add('owners')
+    allowed.add('owners' if public else 'map_counts')
     if type(s) is not dict or not required <= set(s) <= allowed or type(s['bytes']) is not dict:
         raise ValueError('Unexpected language fields.')
     valid_date(s['as_of'])
@@ -44,6 +42,12 @@ def check_source(s, *, public=False):
                 or any(k not in LANGUAGE.values() or type(v) is not int or not 1 <= v <= source
                        for k, v in counts.items()) or sum(counts.values()) < source):
             raise ValueError('Invalid language project counts.')
+    if 'map_counts' in s:
+        counts = s['map_counts']
+        if (type(counts) is not dict or not set(counts) <= set(OWNERS)
+                or any(type(n) is not int or n < 1 for n in counts.values())
+                or sum(counts.values()) > scanned):
+            raise ValueError('Invalid private map counts.')
     if 'owners' in s:
         owners = s['owners']
         if type(owners) is not dict or not owners or not set(owners) <= set(OWNERS):
@@ -84,16 +88,17 @@ def readme(data):
     a = charts.timespan(end-83*DAY, end)
     b = charts.timespan(end-363*DAY, end)
     labels = ', '.join(map(str, charts.weeks(daily[-84:])))
-    weekly = (f"![{a}. {sum(daily[-84:]):,} public and private GitHub contributions over "
+    weekly = (f"![{a}. {sum(daily[-84:]):,} GitHub contributions over "
               f"{sum(bool(v) for v in daily[-84:])} active days. Weekly totals in order, "
               f"{labels}.](./assets/activity.svg)")
     year = (f"![{b}. {sum(daily):,} contributions in 52 weeks, clockwise from the top. "
             f"{sum(daily[:-84]):,} in the first 40 weeks and {sum(daily[-84:]):,} in the last 12.]"
             "(./assets/year.svg)")
-    owners = data.get('languages', {}).get('public', {}).get('owners')
+    groups = data.get('languages')
+    owners = groups and nodes(groups)
     blocks = [START]
     if owners:
-        blocks.append(f"![{description(owners)}](./assets/ecosystem.svg)")
+        blocks.append(f"![{description(groups)}](./assets/ecosystem.svg)")
     blocks.append(weekly)
     if not owners:
         blocks.append(year)
@@ -115,19 +120,17 @@ def readme(data):
 
 def build(data,root=ROOT):
     end=validate(data)
-    stamp=b64encode((root/'assets/stamp.png').read_bytes()).decode('ascii')
     old=(root/'README.md').read_text(encoding='utf-8')
     if old.count(START)!=1 or old.count(STOP)!=1 or old.index(START)>old.index(STOP):
         raise ValueError('Expected exactly one activity block.')
     result={'README.md':old.split(START)[0]+readme(data)+old.split(STOP)[1],
-            'assets/activity.svg':charts.weekly(data['daily'],end,stamp),
+            'assets/activity.svg':charts.weekly(data['daily'],end),
             'assets/year.svg':charts.year(data['daily'],end),
             'snapshot.json':json.dumps(data,separators=(',',':'))+'\n'}
     if 'languages' in data:
         result['assets/languages.svg']=charts.mix(data['languages'])
-        public = data['languages']['public']
-        if public.get('owners'):
-            result['assets/ecosystem.svg'] = charts.ecosystem(public)
+        if nodes(data['languages']):
+            result['assets/ecosystem.svg'] = charts.ecosystem(data['languages'])
     for k,s in result.items():
         if k.endswith('.svg'):
             ElementTree.fromstring(s)
@@ -162,15 +165,27 @@ def main():
     mode.add_argument('--update', action='store_true',
                       help='Refresh the calendar, both language charts and the map locally in one pass.')
     mode.add_argument('--refresh',action='store_true',help='Update the shared calendar. Preserve both language charts.')
-    mode.add_argument('--all',action='store_true',help='Refresh both language charts and the public map using the local gh login.')
+    mode.add_argument('--all',action='store_true',help='Refresh both language charts and the project map using the local gh login.')
     mode.add_argument('--no-languages',action='store_true',help='Remove the source inventory, the language charts and the map.')
     parser.add_argument('--accept-drop',action='store_true',help='Allow a verified decrease in historical calendar counts or private coverage.')
     args=parser.parse_args()
     today=datetime.now(timezone.utc).date()
     data=json.loads((ROOT/'snapshot.json').read_text(encoding='utf8'))
-    validate(data)
-    if args.refresh or args.update:
-        data=refresh(data,today-DAY,accept_drop=args.accept_drop)
+    # A commit-only snapshot has different units and repository scope.
+    # Replace both datasets together, without comparing unlike totals.
+    if data.get('scope') == 'selected-default-branch-commits-v1':
+        if not args.update:
+            raise ValueError('Run --update locally once to restore the GitHub contribution calendar.')
+        data = {'end': (today-DAY).isoformat(), 'daily': collect(today-DAY)}
+    else:
+        if args.update or args.all:
+            # Discard any former map membership before validating an older scan.
+            # Keep full inventory totals for the private coverage check.
+            for scope, field in [('public', 'owners'), ('private', 'map_counts')]:
+                data.get('languages', {}).get(scope, {}).pop(field, None)
+        validate(data)
+        if args.refresh or args.update:
+            data=refresh(data,today-DAY,accept_drop=args.accept_drop)
     if args.all or args.update:
         from portfolio import inventory
         groups=inventory(today)

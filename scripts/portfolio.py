@@ -6,7 +6,7 @@ import re
 import subprocess
 from urllib.parse import quote, urlencode
 
-from atlas import record
+from atlas import OWNERS, record
 from collect import USER
 from sources import source_files, summarize
 
@@ -86,8 +86,14 @@ def _trees(repos, visibility, owners):
         if tree['truncated'] is not False or type(tree['tree']) is not list:
             raise RuntimeError('GitHub returned an incomplete source tree. No partial totals were generated.')
         files = [(f['path'], f['size'], f['sha']) for f in tree['tree'] if f['mode'] in ('100644','100755')]
-        if visibility == 'public':
-            record(owners, name.split('/')[0], any(source_files(files)))
+        login = name.split('/')[0].lower()
+        # Restrict the identity breakdown only. All eligible trees still
+        # feed the aggregate language statistics, including unlisted owners.
+        if login in OWNERS:
+            if visibility == 'public':
+                record(owners, login, any(source_files(files)))
+            else:
+                owners[login] = owners.get(login, 0) + 1
         yield files
 
 
@@ -107,6 +113,9 @@ def inventory(as_of: date) -> dict:
             group = summarize(_trees(repos, scope, owners))
             if scope == 'public' and owners:
                 group['owners'] = dict(sorted(owners.items()))
+            if scope == 'private':
+                # Empty means the scan ran and no named owner qualified.
+                group['map_counts'] = dict(sorted(owners.items()))
             if not group['scanned']:
                 raise RuntimeError(f'No {scope} repositories with matching contributions. Check account access.')
             group['as_of'] = as_of.isoformat()

@@ -2,7 +2,6 @@
 from datetime import date
 from pathlib import Path
 import json
-import shutil
 import sys
 import tempfile
 import unittest
@@ -31,7 +30,6 @@ class TestRender(unittest.TestCase):
         self.root=Path(folder.name)
         self.assets=self.root/'assets'
         self.assets.mkdir()
-        shutil.copyfile(r.ROOT/'assets/stamp.png',self.assets/'stamp.png')
         self.md=self.root/'README.md'
         self.md.write_text('Intro\n'+r.START+'old'+r.STOP+'\nEnd\n', encoding="utf-8")
 
@@ -41,7 +39,7 @@ class TestRender(unittest.TestCase):
         result=self.md.read_text(encoding="utf-8")
         self.assertTrue(result.startswith('Intro\n'))
         self.assertTrue(result.endswith('\nEnd\n'))
-        self.assertIn('72 public and private GitHub contributions over 36 active days',result)
+        self.assertIn('72 GitHub contributions over 36 active days',result)
         self.assertIn('312 contributions in 52 weeks',result)
         self.assertNotIn('hour',result.lower())
         self.assertNotIn('<details',result)
@@ -52,7 +50,8 @@ class TestRender(unittest.TestCase):
             ElementTree.fromstring(svg)
             self.assertIn('prefers-reduced-motion: no-preference',svg)
             self.assertIn('@keyframes',svg)
-            for bad in ('<script','foreignObject','hour','NaN','href="https:'):
+            for bad in ('<script','foreignObject','hour','NaN','href="https:',
+                        '<image ', 'data:image/png', 'Public + private', 'public + private'):
                 self.assertNotIn(bad,svg)
         before={f:f.read_bytes() for f in self.root.rglob('*') if f.is_file()}
         r.build(data,self.root)

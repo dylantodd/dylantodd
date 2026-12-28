@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from datetime import date
 from io import StringIO
+from itertools import product
 import json
 from pathlib import Path
 import sys
@@ -10,6 +11,7 @@ from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import atlas
 import portfolio as p
 
 TODAY = date(2026, 12, 20)
@@ -69,20 +71,20 @@ class Portfolio(unittest.TestCase):
             groups = p.inventory(TODAY)
         self.assertEqual(groups, {
             'public': dict(scanned=1, with_code=1, files=2, projects={'CSS': 1, 'HTML': 1}, bytes={'HTML': 80, 'CSS': 100}, as_of='2026-12-20'),
-            'private': dict(scanned=2, with_code=2, files=3, projects={'CSS': 2, 'HTML': 2}, bytes={'HTML': 80, 'CSS': 200}, as_of='2026-12-20'),
+            'private': dict(map_counts={}, scanned=2, with_code=2, files=3, projects={'CSS': 2, 'HTML': 2}, bytes={'HTML': 80, 'CSS': 200}, as_of='2026-12-20'),
         })
         self.assertIn('Private repositories scanned: 2', stream.getvalue())
         for text in ['confidential', 'example-org', 'release/site', 'a'*40]:
             self.assertNotIn(text, json.dumps(groups) + stream.getvalue())
 
-    def test_public_map_only_includes_listed_public_owners(self):
+    def test_private_map_only_includes_approved_aggregate_counts(self):
         fetch = simulate()
 
         def mixed(endpoint, fields):
             data = fetch(endpoint, fields)
             if endpoint.startswith('user/repos?'):
                 for row in data:
-                    # Even a listed organization with private repos stays off the map.
+                    # The two qualifying private trees must produce one count.
                     owner = 'HyphalFarms' if row['private'] else 'DylanTodd'
                     row['full_name'] = row['full_name'].replace('example-org', owner)
             return data
@@ -91,8 +93,62 @@ class Portfolio(unittest.TestCase):
             groups = p.inventory(TODAY)
         self.assertEqual(groups['public']['owners'], {'dylantodd': {'scanned': 1, 'with_code': 1}})
         self.assertNotIn('owners', groups['private'])
-        for token in ('project-', 'hyphalfarms', 'release/site', 'confidential'):
+        self.assertEqual(groups['private']['map_counts'], {'hyphalfarms': 2})
+        for token in ('project-', 'release/site', 'confidential'):
             self.assertNotIn(token, json.dumps(groups).lower())
+
+    def test_account_wide_languages_and_selected_map_owners(self):
+        approved = ('dylantodd', 'hyphalFarms', 'faroDigitalStudio', 'clewInvestigations',
+                    'dotLao', 'oddfieldProductions', 'idleProphets')
+        expected = {login.lower() for login in approved}
+        self.assertEqual(set(atlas.OWNERS), expected)
+        owners = approved + ('unlisted-org',)
+        rows = [dict(repo(n, scope), full_name=f'{login}/project-{n}')
+                for n, (scope, login) in enumerate(product(('public', 'private'), owners), 100)]
+        fetch = simulate()
+
+        def mixed(endpoint, fields):
+            if endpoint.startswith('user/repos?'):
+                return rows
+            data = fetch(endpoint, fields)
+            if '/unlisted-org/' in endpoint and '/git/trees/' in endpoint:
+                data['tree'] = [dict(path='unlisted.py', size=42, sha='f'*40, mode='100644')]
+            return data
+
+        stream = StringIO()
+        with patch.object(p, '_get', side_effect=mixed), redirect_stdout(stream):
+            groups = p.inventory(TODAY)
+        self.assertEqual(groups['public']['owners'],
+                         {login: {'scanned': 1, 'with_code': 1} for login in expected})
+        self.assertEqual(groups['private']['map_counts'], {login: 1 for login in expected})
+        for group in groups.values():
+            self.assertEqual((group['scanned'], group['with_code'], group['files']), (8, 8, 9))
+            self.assertEqual(group['projects'], {'CSS': 7, 'HTML': 7, 'Python': 1})
+            self.assertEqual(group['bytes'], {'CSS': 700, 'HTML': 80, 'Python': 42})
+        for token in ('unlisted', 'project-', 'release/site', 'confidential', 'f'*40):
+            self.assertNotIn(token, (json.dumps(groups) + stream.getvalue()).lower())
+
+    def test_private_docs_count_but_unlisted_owners_remain_anonymous(self):
+        fetch = simulate()
+
+        def mixed(endpoint, fields):
+            data = fetch(endpoint, fields)
+            if endpoint.startswith('user/repos?'):
+                for row in data:
+                    if row['id'] == 2:
+                        row['full_name'] = 'oddFieldProductions/project-2'
+            if '/project-2/git/trees/' in endpoint:
+                data['tree'] = [dict(path='README.md', size=28, sha='c'*40, mode='100644')]
+            return data
+
+        stream = StringIO()
+        with patch.object(p, '_get', side_effect=mixed), redirect_stdout(stream):
+            groups = p.inventory(TODAY)
+        self.assertEqual(groups['private']['map_counts'], {'oddfieldproductions': 1})
+        self.assertEqual(groups['private']['scanned'], 2)
+        self.assertEqual(groups['private']['with_code'], 1)
+        for word in ['example-org', 'project-', 'README.md', 'c'*40]:
+            self.assertNotIn(word, json.dumps(groups) + stream.getvalue())
 
     def test_incomplete_or_invisible_coverage(self):
         for kwargs in [dict(changed=True), dict(private=False), dict(truncated=True), dict(no_author=True)]:

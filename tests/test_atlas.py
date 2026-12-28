@@ -33,9 +33,10 @@ class Atlas(TestCase):
         mapped = self.assets/'ecosystem.svg'
         svg = mapped.read_text(encoding='utf8')
         ET.fromstring(svg)
-        self.assertIn('5 public repositories', svg)
-        self.assertIn('Hyphal Farms', svg)
-        self.assertNotIn('Ledger', svg)
+        self.assertIn('5 public repositories on the map.', svg)
+        self.assertNotIn('total only', svg)
+        self.assertIn('>Hyphal</text>', svg)
+        self.assertNotIn('Hyphal Farms', svg)
         self.assertIn('prefers-reduced-motion: no-preference', svg)
         for token in ['<script', 'foreignObject', 'href=', 'https:', 'NaN']:
             self.assertNotIn(token, svg)
@@ -53,6 +54,54 @@ class Atlas(TestCase):
         render.build(saved(), self.root)
         self.assertFalse(mapped.exists())
         self.assertNotIn('ecosystem.svg', self.md.read_text(encoding='utf8'))
+
+    def test_public_and_private_counts_without_links(self):
+        data = sample()
+        groups = data['languages']
+        groups['private']['map_counts'] = {'hyphalfarms': 1, 'oddfieldproductions': 1, 'idleprophets': 1}
+        render.build(data, self.root)
+        nodes = atlas.nodes(groups)
+        self.assertEqual(nodes['hyphalfarms'].total, 3)
+        self.assertEqual(nodes['oddfieldproductions'].public, 0)
+        self.assertEqual(sum(n.total for n in nodes.values()), 8)
+        self.assertEqual(atlas.totals(groups), atlas.Counts(5, 3))
+        content = self.md.read_text(encoding='utf8')
+        self.assertNotIn('https://', content)
+        self.assertNotIn('[Hyphal]', content)
+        self.assertNotIn('[Faro]', content)
+        svg = (self.assets/'ecosystem.svg').read_text(encoding='utf8')
+        self.assertNotIn('total only', svg)
+        self.assertNotIn('2 public  ·  1 private', svg)
+        self.assertIn('8 mapped repositories', svg)
+        for label in ('Public', 'Private'):
+            self.assertEqual(svg.count(f'>{label}</text>'), 1)
+        self.assertIn('@keyframes orbit', svg)
+        self.assertIn('@keyframes stream', svg)
+        self.assertNotIn('https://', svg)
+        self.assertNotIn('href=', svg)
+
+    def test_malformed_or_unapproved_private_counts_rejected(self):
+        for counts in [{'notapproved': 1}, {'secret': 1}, {'dylantodd': False},
+                       {'dylantodd': 5}, {'dotlao': 0}, {'hyphalfarms': -1},
+                       {'idleprophets': {'name': 'secret'}}, None, []]:
+            with self.subTest(counts=counts), self.assertRaises(ValueError):
+                data = sample()
+                data['languages']['private']['map_counts'] = counts
+                render.build(data, self.root)
+
+    def test_six_organizations_and_personal_orbit(self):
+        data = sample()
+        groups = data['languages']
+        groups['private'].update(scanned=40, map_counts={
+            'dylantodd': 1, 'farodigitalstudio': 29, 'clewinvestigations': 2, 'dotlao': 1,
+            'oddfieldproductions': 2, 'idleprophets': 5})
+        render.build(data, self.root)
+        self.assertEqual(atlas.totals(groups).total, 45)
+        self.assertEqual(len(atlas.nodes(groups)), 7)
+        svg = ET.parse(self.assets/'ecosystem.svg').getroot()
+        self.assertEqual(len(svg.findall('.//*[@class="stream"]')), 6)
+        self.assertEqual(len(svg.findall('.//*[@class="orbit"]')), 7)
+        self.assertNotIn('https://', self.md.read_text(encoding='utf8'))
 
     def test_unknown_or_private_owners_rejected(self):
         for scope, update in [
@@ -81,6 +130,7 @@ class Atlas(TestCase):
 
     def test_calendar_refresh_keeps_map_and_source_data(self):
         data = sample()
+        data['languages']['private']['map_counts'] = {'idleprophets': 2}
         before = deepcopy(data['languages'])
         render.build(data, self.root)
         charts = [self.assets/name for name in ('languages.svg', 'ecosystem.svg')]
@@ -94,10 +144,10 @@ class Atlas(TestCase):
     def test_dense_map_and_no_source(self):
         data = sample()
         block = data['languages']['public']
-        block.update(scanned=150, with_code=0, projects={}, files=0, bytes={},
+        block.update(scanned=len(atlas.OWNERS)*25, with_code=0, projects={}, files=0, bytes={},
                      owners={name: {'scanned': 25, 'with_code': 0} for name in atlas.OWNERS})
         render.build(data, self.root)
-        self.assertIn('Ledger &amp; Flow', (self.assets/'ecosystem.svg').read_text(encoding='utf8'))
+        self.assertIn('>Clew</text>', (self.assets/'ecosystem.svg').read_text(encoding='utf8'))
         self.assertIn('No matching files', (self.assets/'languages.svg').read_text(encoding='utf8'))
 
     def run_update(self, groups):
@@ -122,3 +172,32 @@ class Atlas(TestCase):
         with self.assertRaisesRegex(RuntimeError, 'Private coverage'):
             self.run_update(groups)
         self.assertTrue(all(p.read_bytes() == content for p, content in before.items()))
+
+    def test_update_replaces_selected_commits_with_account_contributions(self):
+        old = dict(sample(), scope='selected-default-branch-commits-v1', daily=[999]*364)
+        file = self.root/'snapshot.json'
+        file.write_text(json.dumps(old), encoding='utf8')
+        groups = sample()['languages']
+        groups['private']['map_counts'] = {'idleprophets': 2}
+        self.run_update(groups)
+        updated = json.loads(file.read_text(encoding='utf8'))
+        self.assertNotIn('scope', updated)
+        self.assertEqual(updated['daily'], saved()['daily'][1:]+[12])
+        self.assertEqual(updated['languages'], groups)
+        content = self.md.read_text(encoding='utf8')
+        self.assertIn('GitHub contributions', content)
+        self.assertIn('Explore 52 weeks of contributions', content)
+        self.assertNotIn('https://', content)
+
+    def test_update_removes_old_attribution_even_if_list_changed(self):
+        old = sample()
+        old['languages']['public']['owners']['retired-org'] = {'scanned': 2, 'with_code': 1}
+        old['languages']['private']['map_counts'] = {'retired-org': 1}
+        file = self.root/'snapshot.json'
+        file.write_text(json.dumps(old), encoding='utf8')
+        groups = sample()['languages']
+        self.run_update(groups)
+        self.assertEqual(json.loads(file.read_text(encoding='utf8'))['languages'], groups)
+        for path in self.root.rglob('*'):
+            if path.is_file():
+                self.assertNotIn(b'retired-org', path.read_bytes())

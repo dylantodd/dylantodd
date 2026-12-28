@@ -1,66 +1,44 @@
 # Profile charts
 
-[View the profile](https://github.com/dylantodd) · [Refresh runs](https://github.com/dylantodd/dylantodd/actions/workflows/activity.yml) · [GitHub contribution rules](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference)
+[View the profile](https://github.com/dylantodd) · [Check refresh runs](https://github.com/dylantodd/dylantodd/actions/workflows/activity.yml)
 
 ## Refresh locally
 
-Run these commands in the profile folder with Python 3.10+ and GitHub CLI signed in as **dylantodd**.
+Copy the update into the existing profile folder, including `.github`. Preserve your local README, snapshot, assets and Git history. Run these commands in PowerShell from the folder containing `README.md`. Use Python 3.10 or later and GitHub CLI signed in as **dylantodd**.
 
 ```powershell
+gh auth status
 py -3 -B scripts/render.py --update
 py -3 -B -m unittest discover -s tests
 ```
 
-The first command refreshes both the contribution calendar and the repository scan. It writes local files only. Use `--all` for a repository scan alone or `--refresh` for the calendar alone. Running without flags reproduces the current graphics offline.
+Wait for **Profile ready** and **OK**. Review the repository counts, the four SVGs, `README.md` and `snapshot.json` together. The local commands only read from GitHub and write to this folder. Put introductory text and links outside the two activity markers in the README.
 
-## Public project map
+The first `--update` replaces any earlier commit-only series with GitHub contributions and rebuilds the inventory. The previous local exclusion file is ignored. No setup prompt is needed. GitHub Desktop and the CLI keep separate logins. To sign in, run `gh auth login --hostname github.com --web`. To select an existing login, use `gh auth switch --hostname github.com --user dylantodd`.
 
-Each circle counts public repositories under one owner. An orbiting dot represents one repository. Filled dots identify repositories with matching source files, and outlined dots represent the rest. Above 24 repositories, an arc shows the share with source. The map measures project counts, independent of contribution volume. Motion is decorative.
+| Run with `py -3 -B scripts/render.py` | Result |
+| --- | --- |
+| `--update` | Refresh the contribution calendar, language charts and project map. |
+| `--refresh` | Refresh only the calendar. Keep the saved inventory and its date. |
+| `--all` | Rescan the language inventory and map. Keep the calendar. |
+| No options | Rebuild the charts from the saved snapshot offline. |
+| `--no-languages` | Remove the inventory, language charts and map. Keep the contribution charts. |
 
-Only public owners listed in [scripts/atlas.py](scripts/atlas.py) appear, and only when they have a qualifying public repository. No private repository adds a dot or reveals an owner. An unlisted owner can still contribute to the language figures. The map and the language charts share a scan date.
+## What the charts count
 
-## Contribution charts
+**Project map.** Only Dylan, Hyphal, Faro, Clew, Dotlao, Oddfield and Idle Prophets can appear. Each account needs a qualifying repository. The heading totals the visible accounts. Each orbit counts public and private repositories, including projects with no recognized source files. Filled dots mark public repositories and hollow dots mark private ones. Above 24 repositories, a solid arc shows the public share and a dotted track shows the balance. The connections animate for visual effect. There is no link row.
 
-The workflow reads the daily counts GitHub already shows signed-out visitors. Keep **Private contributions** enabled under **Contribution settings** on your GitHub profile. The calendar combines public work with anonymized private contributions. The chart follows that setting and cannot independently verify the visibility of each entry.
+**Source languages.** Both rings cover eligible work across the account, including organizations outside the map. The local scan reads repository metadata and file trees accessible to the active GitHub CLI account. It includes personal, organization and collaborator repositories with at least one commit attributed to Dylan on the default branch. Forks and internal repositories are skipped. It does not download source contents. Repository contents can include work by other contributors.
 
-GitHub decides which work qualifies. The counts can include commits, issues, pull requests and reviews. A commit on an unmerged feature branch may be missing. Check account email attribution, the repository's default branch and GitHub's indexing delay if you notice a gap. Do not add the private activity feed to the calendar again. That would double-count work.
+The center of each ring counts repositories containing recognized source. Arcs measure the share of source bytes after counting identical files once per visibility group. Typical generated and vendor files are skipped. Static sites with `dist/index.html` are included. The Repos column counts each language once per repository. A repository can use several languages, so these counts overlap. Other groups small byte shares when the list exceeds eight entries.
 
-- The first chart uses 12 consecutive seven-day periods. Each date labels the first day of its week. The tallest week is amber. Dots represent contributions. In dense weeks the legend shows the sampling scale.
-- Expand **Explore 52 weeks of contributions** to see the annual graphic when the map is present. The dial covers 52 seven-day periods. Start at the top and read clockwise. Each spoke represents a week. Longer strokes show busier weeks. The tiny inner dots mark days with activity. Amber marks the last 12 weeks.
-- The cumulative line adds the same 52 weeks from left to right. The percentage measures how much of that total came in the last 12 weeks.
-- The final date is yesterday in UTC at refresh. The figures use GitHub's own day assignments and omit the current partial day. GitHub's rolling annual heading can cover different dates.
-- The SVGs use CSS animation. Static viewers and reduced-motion settings retain the complete plots. No scripts, external fonts, embedded analytics or third-party chart services are required.
+**Weekly activity and 52 weeks.** Both charts use the same 364 complete days from the GitHub contribution calendar visible to signed-out visitors, ending yesterday in UTC. Keep **Private contributions** enabled in GitHub's contribution settings so the shared calendar includes anonymized private activity. GitHub determines which commits, issues, reviews and pull requests qualify. The map selection has no effect on this calendar.
 
-## Updating the profile
+Each weekly label marks the first day of a seven-day period. The highest week is amber. The dot key adjusts for busy weeks. Expand **Explore 52 weeks of contributions** to see the weekly dial, active-day dots and cumulative curve. Amber marks the latest 12 weeks. The percentage is their share of the annual total. Static viewers and reduced-motion settings retain the complete plots.
 
-The daily workflow runs at 08:17 UTC. It also runs on demand and after changes to the scripts or workflow reach the default branch. Pull requests only run offline checks. The default branch job can write its own generated files. Calendar collection uses no credentials.
+## Privacy and refreshes
 
-The public calendar HTML is an undocumented interface. If GitHub changes the format or omits a day, the update stops and leaves the previous published charts intact. A drop over 10% on overlapping dates also stops the update. Check the signed-out profile and private sharing first. If the change is correct, run `py -3 -B scripts/render.py --refresh --accept-drop` locally and review the diff.
-
-To run locally, use Python 3.10 or later in the repository root. On macOS or Linux, replace `py -3` with `python3`.
-
-```powershell
-py -3 -B -m unittest discover -s tests
-py -3 -B scripts/render.py
-```
-
-The second command reproduces the current snapshot offline. Add `--refresh` to fetch a new calendar. Keep personal README edits outside the two activity markers.
-
-## Public and private languages
-
-The calendar has no file data. The two donuts appear together after a local scan. GitHub Desktop and GitHub CLI use separate logins. Install [GitHub CLI](https://cli.github.com/) and use the **dylantodd** account. Skip the login command if it is already active.
-
-```powershell
-gh auth login --hostname github.com --web
-py -3 -B scripts/render.py --all
-```
-
-The scan uses the active local CLI account. It ignores environment token overrides. It reads repository metadata and file trees, never clones repositories or downloads source files. Check the counts printed in the terminal and confirm your organizations have granted CLI access. A repository entirely invisible to that login cannot be detected. A recognized partial SSO response, a truncated tree, no visible private projects or a drop in private project count stops the scan. Use `--all --accept-drop` only after checking an intentional coverage decrease.
-
-The scan includes accessible personal, organization and collaborator repositories with an attributed commit on the default branch. It skips forks and internal repositories. It counts distinct recognized source bytes per visibility group and skips typical vendor and build outputs. Sites with `dist/index.html` are included. Templates and collaborators' code can contribute. Use these figures to describe repository contents. Individual authorship cannot be inferred.
-
-The center of each ring counts repositories with recognized source. The arcs measure distinct file bytes. The Repos column counts each language once per repository, even if a file occurs in several projects. Counts can overlap because a repository can use multiple languages. For longer lists, Other combines smaller byte shares and omits the overlapping repository counts. Older scans omit the Repos column until the next local scan.
-
-Review the aggregates in `snapshot.json` and the generated files before publishing. The snapshot contains public owner counts, language summaries, dates and daily totals. It omits private owner names, repository names, paths, commit IDs, email addresses and times of day. Keep the README, snapshot and generated SVGs together. The daily workflow preserves the local scan and requires no private credentials. Use `py -3 -B scripts/render.py --no-languages` to remove the inventory and the map together.
-
-When updating an existing checkout, copy the files over the repository root. Keep the local `.git` directory. If your local snapshot is newer, keep it and rerun the local update. Put introductory text and links before the opening activity marker so they survive future refreshes.
+- The approved accounts live in [scripts/atlas.py](scripts/atlas.py). Changes to that list require a local `--update`. Other accounts contribute to the aggregate charts without their names appearing in generated data.
+- Publishing the snapshot reveals daily totals, dates, language aggregates and **repository counts by visibility for mapped accounts**. The generated data omits repository names, file paths, commit IDs, commit times and email addresses. Personal links outside the activity markers are preserved.
+- The original GitHub Actions workflow checks pull requests offline. On the default branch it can automatically commit changed calendar figures daily at 08:17 UTC, on a manual run or after a push changing the workflow or scripts. The calendar job preserves the locally scanned map and language data. It needs no private-repository credentials.
+- The scanner cannot detect repositories entirely hidden from the active CLI login. Check the terminal counts against expected coverage. A detected partial authorization, truncated tree or changed catalog stops the scan. A decrease in private repository coverage or a drop of more than 10% on overlapping calendar dates also stops a normal refresh. Check access, private contribution sharing and indexing before using `--update --accept-drop` for a confirmed decrease.
