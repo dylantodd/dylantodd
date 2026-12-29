@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
  width="900" height="363" viewBox="0 0 900 363" role="img" aria-labelledby="title desc">
-<title id="title">Project map</title><desc id="desc">60 repositories on the map. Dylan 13 public and 0 private. Hyphal 6 public and 9 private. Faro 7 public and 2 private. Clew 2 public and 1 private. Dotlao 1 public and 8 private. Oddfield 0 public and 6 private. Idle Prophets 0 public and 5 private.</desc>
+<title id="title">Project map</title><desc id="desc">64 repositories on the map. Dylan 13 public and 0 private. Hyphal 6 public and 9 private. Faro 8 public and 2 private. Clew 3 public and 1 private. Dotlao 2 public and 8 private. Oddfield 1 public and 6 private. Idle Prophets 0 public and 5 private.</desc>
 <defs>
  <linearGradient id="sky" x2="1" y2=".5"><stop stop-color="#0c1627"/><stop offset=".6" stop-color="#0e1b2e"/><stop offset="1" stop-color="#102837"/></linearGradient>
  <linearGradient id="ray" x2="1" y2="0"><stop stop-color="#56b9ed"/><stop offset=".6" stop-color="#70ecce"/><stop offset=".82" stop-color="#95e7bd"/><stop offset="1" stop-color="#ffba69"/></linearGradient>
@@ -12,7 +12,7 @@
 <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
 <rect x=".5" y=".5" width="899" height="362" rx="18" fill="url(#sky)" stroke="#233749"/>
 <text x="28.00" y="32.00" font-size="17" font-weight="700" text-anchor="start" fill="#6ae5cf" letter-spacing="1.8">PROJECT MAP</text>
-<text x="872.00" y="32.00" font-size="17" font-weight="400" text-anchor="end" fill="#abc1d4" letter-spacing="0">60 mapped repositories     ·     Dec 28, 2026</text>
+<text x="872.00" y="32.00" font-size="17" font-weight="400" text-anchor="end" fill="#abc1d4" letter-spacing="0">64 mapped repositories     ·     Dec 29, 2026</text>
 <path d="M28.00 49.00L872.00 49.00" stroke="#abc1d4" opacity="0.220" stroke-width="1" stroke-linecap="round"/>
 <circle cx="249.00" cy="26.00" r="4.50" fill="#6ae5cf" opacity="1.000"/>
 <text x="262.00" y="32.00" font-size="16" font-weight="400" text-anchor="start" fill="#abc1d4" letter-spacing="0">Public</text>
@@ -244,106 +244,118 @@
 </g>
 <text x="179.00" y="115.00" font-size="22" font-weight="600" text-anchor="end" fill="#61a8ff" letter-spacing="0">Hyphal</text>
 <g transform="translate(655 108)">
-<circle cx="0.00" cy="0.00" r="47.50" fill="#ffa04b" opacity="0.040"/>
-<circle cx="0.00" cy="0.00" r="37.50" fill="#0b1525" opacity="1.000"/>
-<circle cx="0.00" cy="0.00" r="37.50" fill="#ffa04b" opacity="0.075"/>
-<circle r="37.50" stroke="#ffa04b" stroke-opacity="0.48" fill="none"/>
-<circle r="30.50" stroke="#ffa04b" stroke-opacity="0.15" fill="none"/>
-<circle r="46.50" stroke="#ffa04b" stroke-opacity="0.13" fill="none"/>
+<circle cx="0.00" cy="0.00" r="48.07" fill="#ffa04b" opacity="0.040"/>
+<circle cx="0.00" cy="0.00" r="38.07" fill="#0b1525" opacity="1.000"/>
+<circle cx="0.00" cy="0.00" r="38.07" fill="#ffa04b" opacity="0.075"/>
+<circle r="38.07" stroke="#ffa04b" stroke-opacity="0.48" fill="none"/>
+<circle r="31.07" stroke="#ffa04b" stroke-opacity="0.15" fill="none"/>
+<circle r="47.07" stroke="#ffa04b" stroke-opacity="0.13" fill="none"/>
 <defs><radialGradient id="halo-2"><stop stop-color="#ffa04b" stop-opacity=".18"/><stop offset="1" stop-color="#ffa04b" stop-opacity="0"/></radialGradient></defs>
-<circle cx="0.00" cy="0.00" r="31.50" fill="url(#halo-2)" opacity="1.000"/>
+<circle cx="0.00" cy="0.00" r="32.07" fill="url(#halo-2)" opacity="1.000"/>
 <g class="orbit" style="animation-duration:62s">
-<circle cx="36.51" cy="-8.58" r="9.20" fill="#ffa04b" opacity="0.150"/>
-<circle cx="36.51" cy="-8.58" r="5.20" fill="#ffa04b" opacity="1.000"/>
-<circle cx="36.51" cy="-8.58" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="33.48" cy="16.89" r="9.20" fill="#ffa04b" opacity="0.150"/>
-<circle cx="33.48" cy="16.89" r="5.20" fill="#ffa04b" opacity="1.000"/>
-<circle cx="33.48" cy="16.89" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="14.79" cy="34.46" r="9.20" fill="#ffa04b" opacity="0.150"/>
-<circle cx="14.79" cy="34.46" r="5.20" fill="#ffa04b" opacity="1.000"/>
-<circle cx="14.79" cy="34.46" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="-10.82" cy="35.90" r="9.20" fill="#ffa04b" opacity="0.150"/>
-<circle cx="-10.82" cy="35.90" r="5.20" fill="#ffa04b" opacity="1.000"/>
-<circle cx="-10.82" cy="35.90" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="-31.37" cy="20.55" r="9.20" fill="#ffa04b" opacity="0.150"/>
-<circle cx="-31.37" cy="20.55" r="5.20" fill="#ffa04b" opacity="1.000"/>
-<circle cx="-31.37" cy="20.55" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="-37.24" cy="-4.42" r="9.20" fill="#ffa04b" opacity="0.150"/>
-<circle cx="-37.24" cy="-4.42" r="5.20" fill="#ffa04b" opacity="1.000"/>
-<circle cx="-37.24" cy="-4.42" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="-25.68" cy="-27.33" r="9.20" fill="#ffa04b" opacity="0.150"/>
-<circle cx="-25.68" cy="-27.33" r="5.20" fill="#ffa04b" opacity="1.000"/>
-<circle cx="-25.68" cy="-27.33" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="-2.11" cy="-37.44" r="4.50" fill="#0b1525" stroke="#ffa04b" stroke-width="1.6"/>
-<circle cx="22.45" cy="-30.04" r="4.50" fill="#0b1525" stroke="#ffa04b" stroke-width="1.6"/>
+<circle cx="37.06" cy="-8.71" r="9.20" fill="#ffa04b" opacity="0.150"/>
+<circle cx="37.06" cy="-8.71" r="5.20" fill="#ffa04b" opacity="1.000"/>
+<circle cx="37.06" cy="-8.71" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="35.10" cy="14.74" r="9.20" fill="#ffa04b" opacity="0.150"/>
+<circle cx="35.10" cy="14.74" r="5.20" fill="#ffa04b" opacity="1.000"/>
+<circle cx="35.10" cy="14.74" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="19.73" cy="32.55" r="9.20" fill="#ffa04b" opacity="0.150"/>
+<circle cx="19.73" cy="32.55" r="5.20" fill="#ffa04b" opacity="1.000"/>
+<circle cx="19.73" cy="32.55" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-3.17" cy="37.94" r="9.20" fill="#ffa04b" opacity="0.150"/>
+<circle cx="-3.17" cy="37.94" r="5.20" fill="#ffa04b" opacity="1.000"/>
+<circle cx="-3.17" cy="37.94" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-24.86" cy="28.83" r="9.20" fill="#ffa04b" opacity="0.150"/>
+<circle cx="-24.86" cy="28.83" r="5.20" fill="#ffa04b" opacity="1.000"/>
+<circle cx="-24.86" cy="28.83" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-37.06" cy="8.71" r="9.20" fill="#ffa04b" opacity="0.150"/>
+<circle cx="-37.06" cy="8.71" r="5.20" fill="#ffa04b" opacity="1.000"/>
+<circle cx="-37.06" cy="8.71" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-35.10" cy="-14.74" r="9.20" fill="#ffa04b" opacity="0.150"/>
+<circle cx="-35.10" cy="-14.74" r="5.20" fill="#ffa04b" opacity="1.000"/>
+<circle cx="-35.10" cy="-14.74" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-19.73" cy="-32.55" r="9.20" fill="#ffa04b" opacity="0.150"/>
+<circle cx="-19.73" cy="-32.55" r="5.20" fill="#ffa04b" opacity="1.000"/>
+<circle cx="-19.73" cy="-32.55" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="3.17" cy="-37.94" r="4.50" fill="#0b1525" stroke="#ffa04b" stroke-width="1.6"/>
+<circle cx="24.86" cy="-28.83" r="4.50" fill="#0b1525" stroke="#ffa04b" stroke-width="1.6"/>
 </g>
-<text x="0.00" y="8.16" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">9</text>
+<text x="0.00" y="8.16" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">10</text>
 </g>
 <text x="721.00" y="115.00" font-size="22" font-weight="600" text-anchor="start" fill="#ffa04b" letter-spacing="0">Faro</text>
 <g transform="translate(245 206)">
-<circle cx="0.00" cy="0.00" r="43.06" fill="#ff626c" opacity="0.040"/>
-<circle cx="0.00" cy="0.00" r="33.06" fill="#0b1525" opacity="1.000"/>
-<circle cx="0.00" cy="0.00" r="33.06" fill="#ff626c" opacity="0.075"/>
-<circle r="33.06" stroke="#ff626c" stroke-opacity="0.48" fill="none"/>
-<circle r="26.06" stroke="#ff626c" stroke-opacity="0.15" fill="none"/>
-<circle r="42.06" stroke="#ff626c" stroke-opacity="0.13" fill="none"/>
+<circle cx="0.00" cy="0.00" r="44.00" fill="#ff626c" opacity="0.040"/>
+<circle cx="0.00" cy="0.00" r="34.00" fill="#0b1525" opacity="1.000"/>
+<circle cx="0.00" cy="0.00" r="34.00" fill="#ff626c" opacity="0.075"/>
+<circle r="34.00" stroke="#ff626c" stroke-opacity="0.48" fill="none"/>
+<circle r="27.00" stroke="#ff626c" stroke-opacity="0.15" fill="none"/>
+<circle r="43.00" stroke="#ff626c" stroke-opacity="0.13" fill="none"/>
 <defs><radialGradient id="halo-3"><stop stop-color="#ff626c" stop-opacity=".18"/><stop offset="1" stop-color="#ff626c" stop-opacity="0"/></radialGradient></defs>
-<circle cx="0.00" cy="0.00" r="27.06" fill="url(#halo-3)" opacity="1.000"/>
+<circle cx="0.00" cy="0.00" r="28.00" fill="url(#halo-3)" opacity="1.000"/>
 <g class="orbit" style="animation-duration:69s">
-<circle cx="29.92" cy="14.06" r="9.20" fill="#ff626c" opacity="0.150"/>
-<circle cx="29.92" cy="14.06" r="5.20" fill="#ff626c" opacity="1.000"/>
-<circle cx="29.92" cy="14.06" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="-27.14" cy="18.89" r="9.20" fill="#ff626c" opacity="0.150"/>
-<circle cx="-27.14" cy="18.89" r="5.20" fill="#ff626c" opacity="1.000"/>
-<circle cx="-27.14" cy="18.89" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="-2.79" cy="-32.94" r="4.50" fill="#0b1525" stroke="#ff626c" stroke-width="1.6"/>
+<circle cx="30.77" cy="14.46" r="9.20" fill="#ff626c" opacity="0.150"/>
+<circle cx="30.77" cy="14.46" r="5.20" fill="#ff626c" opacity="1.000"/>
+<circle cx="30.77" cy="14.46" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-14.46" cy="30.77" r="9.20" fill="#ff626c" opacity="0.150"/>
+<circle cx="-14.46" cy="30.77" r="5.20" fill="#ff626c" opacity="1.000"/>
+<circle cx="-14.46" cy="30.77" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-30.77" cy="-14.46" r="9.20" fill="#ff626c" opacity="0.150"/>
+<circle cx="-30.77" cy="-14.46" r="5.20" fill="#ff626c" opacity="1.000"/>
+<circle cx="-30.77" cy="-14.46" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="14.46" cy="-30.77" r="4.50" fill="#0b1525" stroke="#ff626c" stroke-width="1.6"/>
 </g>
-<text x="0.00" y="8.16" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">3</text>
+<text x="0.00" y="8.16" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">4</text>
 </g>
 <text x="179.00" y="213.00" font-size="22" font-weight="600" text-anchor="end" fill="#ff626c" letter-spacing="0">Clew</text>
 <g transform="translate(655 206)">
-<circle cx="0.00" cy="0.00" r="47.50" fill="#be91ff" opacity="0.040"/>
-<circle cx="0.00" cy="0.00" r="37.50" fill="#0b1525" opacity="1.000"/>
-<circle cx="0.00" cy="0.00" r="37.50" fill="#be91ff" opacity="0.075"/>
-<circle r="37.50" stroke="#be91ff" stroke-opacity="0.48" fill="none"/>
-<circle r="30.50" stroke="#be91ff" stroke-opacity="0.15" fill="none"/>
-<circle r="46.50" stroke="#be91ff" stroke-opacity="0.13" fill="none"/>
+<circle cx="0.00" cy="0.00" r="48.07" fill="#be91ff" opacity="0.040"/>
+<circle cx="0.00" cy="0.00" r="38.07" fill="#0b1525" opacity="1.000"/>
+<circle cx="0.00" cy="0.00" r="38.07" fill="#be91ff" opacity="0.075"/>
+<circle r="38.07" stroke="#be91ff" stroke-opacity="0.48" fill="none"/>
+<circle r="31.07" stroke="#be91ff" stroke-opacity="0.15" fill="none"/>
+<circle r="47.07" stroke="#be91ff" stroke-opacity="0.13" fill="none"/>
 <defs><radialGradient id="halo-4"><stop stop-color="#be91ff" stop-opacity=".18"/><stop offset="1" stop-color="#be91ff" stop-opacity="0"/></radialGradient></defs>
-<circle cx="0.00" cy="0.00" r="31.50" fill="url(#halo-4)" opacity="1.000"/>
+<circle cx="0.00" cy="0.00" r="32.07" fill="url(#halo-4)" opacity="1.000"/>
 <g class="orbit" style="animation-duration:76s">
-<circle cx="16.70" cy="33.58" r="9.20" fill="#be91ff" opacity="0.150"/>
-<circle cx="16.70" cy="33.58" r="5.20" fill="#be91ff" opacity="1.000"/>
-<circle cx="16.70" cy="33.58" r="1.82" fill="#f4f9fc" opacity="0.900"/>
-<circle cx="-8.79" cy="36.46" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
-<circle cx="-30.17" cy="22.28" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
-<circle cx="-37.43" cy="-2.32" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
-<circle cx="-27.18" cy="-25.84" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
-<circle cx="-4.21" cy="-37.26" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
-<circle cx="20.73" cy="-31.25" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
-<circle cx="35.97" cy="-10.62" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
-<circle cx="34.38" cy="14.98" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
+<circle cx="16.95" cy="34.08" r="9.20" fill="#be91ff" opacity="0.150"/>
+<circle cx="16.95" cy="34.08" r="5.20" fill="#be91ff" opacity="1.000"/>
+<circle cx="16.95" cy="34.08" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-6.32" cy="37.54" r="9.20" fill="#be91ff" opacity="0.150"/>
+<circle cx="-6.32" cy="37.54" r="5.20" fill="#be91ff" opacity="1.000"/>
+<circle cx="-6.32" cy="37.54" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-27.18" cy="26.66" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
+<circle cx="-37.65" cy="5.59" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
+<circle cx="-33.75" cy="-17.61" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
+<circle cx="-16.95" cy="-34.08" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
+<circle cx="6.32" cy="-37.54" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
+<circle cx="27.18" cy="-26.66" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
+<circle cx="37.65" cy="-5.59" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
+<circle cx="33.75" cy="17.61" r="4.50" fill="#0b1525" stroke="#be91ff" stroke-width="1.6"/>
 </g>
-<text x="0.00" y="8.16" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">9</text>
+<text x="0.00" y="8.16" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">10</text>
 </g>
 <text x="721.00" y="213.00" font-size="22" font-weight="600" text-anchor="start" fill="#be91ff" letter-spacing="0">Dotlao</text>
 <g transform="translate(245 304)">
-<circle cx="0.00" cy="0.00" r="45.57" fill="#63e584" opacity="0.040"/>
-<circle cx="0.00" cy="0.00" r="35.57" fill="#0b1525" opacity="1.000"/>
-<circle cx="0.00" cy="0.00" r="35.57" fill="#63e584" opacity="0.075"/>
-<circle r="35.57" stroke="#63e584" stroke-opacity="0.48" fill="none"/>
-<circle r="28.57" stroke="#63e584" stroke-opacity="0.15" fill="none"/>
-<circle r="44.57" stroke="#63e584" stroke-opacity="0.13" fill="none"/>
+<circle cx="0.00" cy="0.00" r="46.26" fill="#63e584" opacity="0.040"/>
+<circle cx="0.00" cy="0.00" r="36.26" fill="#0b1525" opacity="1.000"/>
+<circle cx="0.00" cy="0.00" r="36.26" fill="#63e584" opacity="0.075"/>
+<circle r="36.26" stroke="#63e584" stroke-opacity="0.48" fill="none"/>
+<circle r="29.26" stroke="#63e584" stroke-opacity="0.15" fill="none"/>
+<circle r="45.26" stroke="#63e584" stroke-opacity="0.13" fill="none"/>
 <defs><radialGradient id="halo-5"><stop stop-color="#63e584" stop-opacity=".18"/><stop offset="1" stop-color="#63e584" stop-opacity="0"/></radialGradient></defs>
-<circle cx="0.00" cy="0.00" r="29.57" fill="url(#halo-5)" opacity="1.000"/>
+<circle cx="0.00" cy="0.00" r="30.26" fill="url(#halo-5)" opacity="1.000"/>
 <g class="orbit" style="animation-duration:83s">
-<circle cx="-7.36" cy="34.80" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
-<circle cx="-33.82" cy="11.03" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
-<circle cx="-26.46" cy="-23.78" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
-<circle cx="7.36" cy="-34.80" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
-<circle cx="33.82" cy="-11.03" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
-<circle cx="26.46" cy="23.78" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
+<circle cx="-7.50" cy="35.48" r="9.20" fill="#63e584" opacity="0.150"/>
+<circle cx="-7.50" cy="35.48" r="5.20" fill="#63e584" opacity="1.000"/>
+<circle cx="-7.50" cy="35.48" r="1.82" fill="#f4f9fc" opacity="0.900"/>
+<circle cx="-32.41" cy="16.25" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
+<circle cx="-32.92" cy="-15.21" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
+<circle cx="-8.63" cy="-35.22" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
+<circle cx="22.15" cy="-28.71" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
+<circle cx="36.26" cy="-0.58" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
+<circle cx="23.06" cy="27.98" r="4.50" fill="#0b1525" stroke="#63e584" stroke-width="1.6"/>
 </g>
-<text x="0.00" y="8.16" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">6</text>
+<text x="0.00" y="8.16" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f9fc" letter-spacing="0">7</text>
 </g>
 <text x="179.00" y="311.00" font-size="22" font-weight="600" text-anchor="end" fill="#63e584" letter-spacing="0">Oddfield</text>
 <g transform="translate(655 304)">
