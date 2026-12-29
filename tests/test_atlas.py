@@ -72,13 +72,32 @@ class Atlas(TestCase):
         svg = (self.assets/'ecosystem.svg').read_text(encoding='utf8')
         self.assertNotIn('total only', svg)
         self.assertNotIn('2 public  ·  1 private', svg)
-        self.assertIn('8 mapped repositories', svg)
+        self.assertIn('>9 repositories · 4 featured accounts · Dec 20, 2026</text>', svg)
+        summary = '9 repositories in total. The map shows 8 of them across 4 featured accounts.'
+        self.assertIn(f'<desc id="desc">{summary}', svg)
+        self.assertIn(f'![{summary}', content)
         for label in ('Public', 'Private'):
             self.assertEqual(svg.count(f'>{label}</text>'), 1)
         self.assertIn('@keyframes orbit', svg)
         self.assertIn('@keyframes stream', svg)
         self.assertNotIn('https://', svg)
         self.assertNotIn('href=', svg)
+
+    def test_unfeatured_repositories_change_total_without_adding_orbits(self):
+        data = sample()
+        groups = data['languages']
+        groups['public'].pop('owners')
+        groups['private']['map_counts'] = {'idleprophets': 2}
+        for scanned, total in [(5, '9'), (1000, '1,004')]:
+            with self.subTest(scanned=scanned):
+                groups['public']['scanned'] = scanned
+                render.build(data, self.root)
+                svg = ET.parse(self.assets/'ecosystem.svg').getroot()
+                self.assertEqual(len(svg.findall('.//*[@class="orbit"]')), 1)
+                self.assertIn(f'{total} repositories · 1 featured account · Dec 20, 2026',
+                              list(svg.itertext()))
+                self.assertIn('The map shows 2 of them across 1 featured account.',
+                              self.md.read_text(encoding='utf8'))
 
     def test_malformed_or_unapproved_private_counts_rejected(self):
         for counts in [{'notapproved': 1}, {'secret': 1}, {'dylantodd': False},

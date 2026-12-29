@@ -46,17 +46,31 @@ def nodes(groups):
 
 
 def totals(groups):
-    """Count just the plotted accounts. Do not show an unnamed remainder."""
+    """Count repositories belonging to the accounts drawn on the map."""
     items = nodes(groups).values()
     return Counts(sum(item.public for item in items), sum(item.private for item in items))
 
 
+def inventory_total(groups):
+    """Include eligible repositories even when their owners are not featured."""
+    return groups['public']['scanned'] + groups['private']['scanned']
+
+
+def featured_label(items):
+    count = len(items)
+    return f"{count} featured {'account' if count == 1 else 'accounts'}"
+
+
 def description(groups):
-    total = totals(groups)
+    items = nodes(groups)
+    subtotal = totals(groups).total
     mapped = 'map_counts' in groups['private']
-    kind = 'repositories' if mapped else 'public repositories'
-    parts = [f'{total.total} {kind} on the map.']
-    for key, item in nodes(groups).items():
+    if mapped:
+        parts = [f'{inventory_total(groups):,} repositories in total.',
+                 f'The map shows {subtotal:,} of them across {featured_label(items)}.']
+    else:
+        parts = [f'{subtotal} public repositories on the map.']
+    for key, item in items.items():
         counts = f'{item.public} public and {item.private} private' if mapped else str(item.public)
         parts.append(f'{OWNERS[key].name} {counts}.')
     return ' '.join(parts)

@@ -1,6 +1,6 @@
 """Standalone SVG charts. All facts stay visible with animation disabled."""
 from datetime import date, timedelta
-from atlas import OWNERS, description, nodes, totals
+from atlas import OWNERS, description, featured_label, inventory_total, nodes, totals
 from html import escape
 from math import pi, sin, cos
 from random import Random
@@ -339,7 +339,6 @@ def _orbit(add, x, y, item, color, index):
 def ecosystem(groups):
     """Center the personal account and balance active organizations on either side."""
     items = nodes(groups)
-    combined = totals(groups)
     assigned = 'map_counts' in groups['private']
     orgs = [key for key in items if key != 'dylantodd']
     rows = max(2, (len(orgs)+1)//2)
@@ -353,9 +352,12 @@ def ecosystem(groups):
         column = orgs[side::2]
         for i, key in enumerate(column):
             slots[key] = (x, middle + 98*i - 49*(len(column)-1))
-    kind = 'mapped repositories' if assigned else 'public repositories'
+    if assigned:
+        heading = f'{inventory_total(groups):,} repositories · {featured_label(items)}'
+    else:
+        heading = f'{totals(groups).total:,} public repositories'
     svg = frame('Project map', description(groups), height,
-                'PROJECT MAP', f'{combined.total:,} {kind}     ·     {scan_date(groups["public"])}')
+                'PROJECT MAP', f'{heading} · {scan_date(groups["public"])}')
     add = svg.append
     if assigned:
         add(dot(249, 26, 4.5, ICE))

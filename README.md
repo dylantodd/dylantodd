@@ -2,7 +2,7 @@ I build interactive models, analytical tools and creative experiments. I use cod
 
 <!-- activity:begin -->
 
-![64 repositories on the map. Dylan 13 public and 0 private. Hyphal 6 public and 9 private. Faro 8 public and 2 private. Clew 3 public and 1 private. Dotlao 2 public and 8 private. Oddfield 1 public and 6 private. Idle Prophets 0 public and 5 private.](./assets/ecosystem.svg)
+![95 repositories in total. The map shows 64 of them across 7 featured accounts. Dylan 13 public and 0 private. Hyphal 6 public and 9 private. Faro 8 public and 2 private. Clew 3 public and 1 private. Dotlao 2 public and 8 private. Oddfield 1 public and 6 private. Idle Prophets 0 public and 5 private.](./assets/ecosystem.svg)
 
 ![Oct 6 – Dec 28, 2026. 297 GitHub contributions over 25 active days. Weekly totals in order, 0, 1, 2, 5, 1, 26, 3, 0, 0, 9, 116, 134.](./assets/activity.svg)
 
