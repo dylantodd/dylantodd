@@ -26,7 +26,9 @@ The first `--update` replaces any earlier commit-only series with GitHub contrib
 
 ## What the charts count
 
-**Project map.** Only Dylan, Hyphal, Faro, Clew, Dotlao, Oddfield and Idle Prophets can appear. Each account needs a qualifying repository. The heading totals the visible accounts. Each orbit counts public and private repositories, including projects with no recognized source files. Filled dots mark public repositories and hollow dots mark private ones. Above 24 repositories, a solid arc shows the public share and a dotted track shows the balance. The connections animate for visual effect. There is no link row.
+**Project map.** The heading counts every eligible public and private repository in the latest scan, including projects without recognized source files. The featured account count includes only accounts shown on the map. Dylan, Hyphal, Faro, Clew, Dotlao, Oddfield and Idle Prophets each appear when they have at least one eligible repository. Repositories from other accounts contribute to the total without identifying those accounts.
+
+Each orbit shows one featured account's repository count. The README alt text and SVG description give the combined subtotal for the featured accounts. Filled dots mark public repositories and hollow dots mark private ones. Above 24 repositories, a solid arc shows the public share and a dotted track shows the balance.
 
 **Source languages.** Both rings cover eligible work across the account, including organizations outside the map. The local scan reads repository metadata and file trees accessible to the active GitHub CLI account. It includes personal, organization and collaborator repositories with at least one commit attributed to Dylan on the default branch. Forks and internal repositories are skipped. It does not download source contents. Repository contents can include work by other contributors.
 

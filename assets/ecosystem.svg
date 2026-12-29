@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
  width="900" height="363" viewBox="0 0 900 363" role="img" aria-labelledby="title desc">
-<title id="title">Project map</title><desc id="desc">64 repositories on the map. Dylan 13 public and 0 private. Hyphal 6 public and 9 private. Faro 8 public and 2 private. Clew 3 public and 1 private. Dotlao 2 public and 8 private. Oddfield 1 public and 6 private. Idle Prophets 0 public and 5 private.</desc>
+<title id="title">Project map</title><desc id="desc">95 repositories in total. The map shows 64 of them across 7 featured accounts. Dylan 13 public and 0 private. Hyphal 6 public and 9 private. Faro 8 public and 2 private. Clew 3 public and 1 private. Dotlao 2 public and 8 private. Oddfield 1 public and 6 private. Idle Prophets 0 public and 5 private.</desc>
 <defs>
  <linearGradient id="sky" x2="1" y2=".5"><stop stop-color="#0c1627"/><stop offset=".6" stop-color="#0e1b2e"/><stop offset="1" stop-color="#102837"/></linearGradient>
  <linearGradient id="ray" x2="1" y2="0"><stop stop-color="#56b9ed"/><stop offset=".6" stop-color="#70ecce"/><stop offset=".82" stop-color="#95e7bd"/><stop offset="1" stop-color="#ffba69"/></linearGradient>
@@ -12,7 +12,7 @@
 <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
 <rect x=".5" y=".5" width="899" height="362" rx="18" fill="url(#sky)" stroke="#233749"/>
 <text x="28.00" y="32.00" font-size="17" font-weight="700" text-anchor="start" fill="#6ae5cf" letter-spacing="1.8">PROJECT MAP</text>
-<text x="872.00" y="32.00" font-size="17" font-weight="400" text-anchor="end" fill="#abc1d4" letter-spacing="0">64 mapped repositories     ·     Dec 29, 2026</text>
+<text x="872.00" y="32.00" font-size="17" font-weight="400" text-anchor="end" fill="#abc1d4" letter-spacing="0">95 repositories · 7 featured accounts · Dec 29, 2026</text>
 <path d="M28.00 49.00L872.00 49.00" stroke="#abc1d4" opacity="0.220" stroke-width="1" stroke-linecap="round"/>
 <circle cx="249.00" cy="26.00" r="4.50" fill="#6ae5cf" opacity="1.000"/>
 <text x="262.00" y="32.00" font-size="16" font-weight="400" text-anchor="start" fill="#abc1d4" letter-spacing="0">Public</text>
