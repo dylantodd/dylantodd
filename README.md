@@ -4,14 +4,14 @@ I build interactive models, analytical tools and creative experiments. I use cod
 
 ![95 repositories in total. The map shows 64 of them across 7 featured accounts. Dylan 13 public and 0 private. Hyphal 6 public and 9 private. Faro 8 public and 2 private. Clew 3 public and 1 private. Dotlao 2 public and 8 private. Oddfield 1 public and 6 private. Idle Prophets 0 public and 5 private.](./assets/ecosystem.svg)
 
-![Oct 8 – Dec 30, 2026. 366 GitHub contributions over 27 active days. Weekly totals in order, 1, 0, 7, 0, 16, 11, 3, 0, 0, 24, 125, 179.](./assets/activity.svg)
+![Oct 9 – Dec 31, 2026. 370 GitHub contributions over 28 active days. Weekly totals in order, 1, 1, 6, 0, 26, 4, 0, 0, 0, 41, 108, 183.](./assets/activity.svg)
 
 ![Public source by bytes. CSS 24.5%, JavaScript 23.1%, HTML 21.1%, Python 14.8%, SCSS 9.1%, Less 5.4%, R 1.1%, Swift 0.9%. Repositories using each language. HTML 12, CSS 11, JavaScript 11, Python 5, SCSS 2, Less 1, R 1, Swift 1. Private source by bytes. HTML 49.0%, CSS 21.1%, JavaScript 17.6%, SCSS 8.1%, Python 2.0%, Swift 1.9%, TypeScript 0.3%, SQL 0.1%, PHP <0.1%, Shell <0.1%. Repositories using each language. CSS 40, HTML 40, JavaScript 40, Python 15, SCSS 13, PHP 2, Swift 2, TypeScript 2, SQL 1, Shell 1.](./assets/languages.svg)
 
 <details>
 <summary>Explore 52 weeks of contributions</summary>
 
-![Jan 1 – Dec 30, 2026. 451 contributions in 52 weeks, clockwise from the top. 85 in the first 40 weeks and 366 in the last 12.](./assets/year.svg)
+![Jan 2 – Dec 31, 2026. 454 contributions in 52 weeks, clockwise from the top. 84 in the first 40 weeks and 370 in the last 12.](./assets/year.svg)
 
 </details>
 
